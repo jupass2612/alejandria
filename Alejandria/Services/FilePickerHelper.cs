@@ -50,4 +50,25 @@ public static class FilePickerHelper
         var file = await picker.PickSingleFileAsync();
         return file?.Path;
     }
+
+    // Carpeta elegida o null
+    public static async Task<string?> PickFolderAsync()
+    {
+        if (App.MainWindow is null)
+        {
+            return null;
+        }
+
+        var picker = new FolderPicker
+        {
+            SuggestedStartLocation = PickerLocationId.DocumentsLibrary
+        };
+        picker.FileTypeFilter.Add("*");
+
+        var hwnd = WindowNative.GetWindowHandle(App.MainWindow);
+        InitializeWithWindow.Initialize(picker, hwnd);
+
+        var carpeta = await picker.PickSingleFolderAsync();
+        return carpeta?.Path;
+    }
 }

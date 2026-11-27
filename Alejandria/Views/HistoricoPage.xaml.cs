@@ -87,14 +87,20 @@ public sealed partial class HistoricoPage : Page
             return;
         }
 
-        var ok = await ViewModel.AdjuntarPdfCorregidoAsync(modelo, archivoOrigen);
+        var datos = await GuardarEnSetupDialog.PedirAsync(XamlRoot, modelo, archivoOrigen, DocumentAttachmentService.TipoNuevoModelo);
+        if (datos is null)
+        {
+            return;
+        }
+
+        var ok = await ViewModel.AdjuntarPdfCorregidoAsync(modelo, archivoOrigen, datos);
         if (!ok)
         {
             var errorDialog = new ContentDialog
             {
                 XamlRoot = XamlRoot,
                 Title = "No se pudo adjuntar",
-                Content = "No se pudo guardar el PDF corregido. Revisa tu conexión de red e inténtalo de nuevo.",
+                Content = ViewModel.ErrorMessage ?? "No se pudo guardar el PDF corregido.",
                 CloseButtonText = "Entendido"
             };
             await errorDialog.ShowAsync();
@@ -137,7 +143,14 @@ public sealed partial class HistoricoPage : Page
             return;
         }
 
-        var ok = await ViewModel.AdjuntarJustificacionAsync(nuevo, archivoOrigen);
+        // Es un cambio de número de parte: MCR
+        var datos = await GuardarEnSetupDialog.PedirAsync(XamlRoot, nuevo, archivoOrigen, DocumentAttachmentService.TipoCambioModelo);
+        if (datos is null)
+        {
+            return;
+        }
+
+        var ok = await ViewModel.AdjuntarJustificacionAsync(nuevo, archivoOrigen, datos);
         if (!ok)
         {
             var errorDialog = new ContentDialog

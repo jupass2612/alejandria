@@ -1,3 +1,5 @@
+using Alejandria.Services;
+
 namespace Alejandria.Models;
 
 // Alta de modelo como se guarda en la base
@@ -20,8 +22,12 @@ public class ModelRecord
 
     public string QuienMandoDocumento { get; set; } = string.Empty;
 
-    // Nombre del PDF en la carpeta Documentos, vacío si no hay
+    // Ruta del PDF relativa a Setup (Producto\01_New Model\archivo.pdf).
+    // Los viejos son solo el nombre y están en Documentos junto a la base
     public string DocumentoAdjunto { get; set; } = string.Empty;
+
+    // Carpeta del producto en Setup (PWS Rear, SCCM...)
+    public string Producto { get; set; } = string.Empty;
 
     public bool TieneDocumentoAdjunto => !string.IsNullOrWhiteSpace(DocumentoAdjunto);
 
@@ -35,7 +41,12 @@ public class ModelRecord
                 return string.Empty;
             }
 
-            // Se guarda como {Id}_{yyyyMMddHHmmss}_{nombre}.pdf
+            if (DocumentAttachmentService.EsDeSetup(DocumentoAdjunto))
+            {
+                return Path.GetFileName(DocumentoAdjunto);
+            }
+
+            // Los viejos: {Id}_{yyyyMMddHHmmss}_{nombre}.pdf
             var partes = DocumentoAdjunto.Split('_', 3);
             return partes.Length == 3 ? partes[2] : DocumentoAdjunto;
         }

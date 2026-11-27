@@ -138,8 +138,8 @@ public partial class AltasModelosViewModel : ObservableObject
         }
     }
 
-    // Copia el PDF a la carpeta compartida y lo liga al modelo
-    public async Task<bool> AdjuntarDocumentoAsync(ModelRecord record, string archivoOrigen)
+    // Copia el PDF a Setup con el nombre del estándar y lo liga al modelo
+    public async Task<bool> AdjuntarDocumentoAsync(ModelRecord record, string archivoOrigen, DatosDocumentoSetup datos)
     {
         if (_database is null)
         {
@@ -155,8 +155,8 @@ public partial class AltasModelosViewModel : ObservableObject
 
         try
         {
-            var nombreGuardado = await DocumentAttachmentService.AdjuntarAsync(_settings.DatabasePath, record.Id, archivoOrigen);
-            await _database.UpdateDocumentoAdjuntoAsync(record.Id, nombreGuardado);
+            var ruta = await DocumentAttachmentService.GuardarAsync(_settings, record, archivoOrigen, datos);
+            await _database.UpdateDocumentoAdjuntoAsync(record.Id, ruta, datos.Producto);
             await ReloadAsync();
             return true;
         }
@@ -209,7 +209,7 @@ public partial class AltasModelosViewModel : ObservableObject
     {
         try
         {
-            DocumentAttachmentService.Abrir(_settings.DatabasePath, record.DocumentoAdjunto);
+            DocumentAttachmentService.Abrir(_settings, record.DocumentoAdjunto);
         }
         catch (Exception ex)
         {

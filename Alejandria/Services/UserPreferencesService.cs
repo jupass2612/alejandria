@@ -21,6 +21,9 @@ public class UserPreferencesService
     // Última versión que vio el qué hay de nuevo; vacío también lo muestra
     public string LastSeenVersion { get; private set; } = string.Empty;
 
+    // Carpeta Setup de esta PC (la del SharePoint sincronizada con OneDrive); la elige cada usuario
+    public string CarpetaSetup { get; private set; } = string.Empty;
+
     public UserPreferencesService()
     {
         var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Alejandria");
@@ -64,6 +67,11 @@ public class UserPreferencesService
             {
                 LastSeenVersion = versionElement.GetString() ?? string.Empty;
             }
+
+            if (document.RootElement.TryGetProperty("CarpetaSetup", out var setupElement))
+            {
+                CarpetaSetup = setupElement.GetString() ?? string.Empty;
+            }
         }
         catch (Exception ex)
         {
@@ -88,10 +96,32 @@ public class UserPreferencesService
         GuardarArchivo();
     }
 
+    private bool _cambioCarpeta;
+
+    public void GuardarCarpetaSetup(string carpeta)
+    {
+        CarpetaSetup = carpeta;
+        _cambioCarpeta = true;
+        GuardarArchivo();
+    }
+
     private void GuardarArchivo()
     {
+        // Otra pantalla pudo cambiar la carpeta Setup después del Load, se respeta la del archivo
+        if (File.Exists(_path))
+        {
+            var enArchivo = new UserPreferencesService();
+            enArchivo.Load();
+            if (!string.IsNullOrWhiteSpace(enArchivo.CarpetaSetup) && enArchivo.CarpetaSetup != CarpetaSetup && !_cambioCarpeta)
+            {
+                CarpetaSetup = enArchivo.CarpetaSetup;
+            }
+        }
+
+        _cambioCarpeta = false;
+
         var json = JsonSerializer.Serialize(
-            new { Theme, NotificationsEnabled, BusquedaImesAutomatica, AvanceAutomaticoPasos, LastSeenVersion },
+            new { Theme, NotificationsEnabled, BusquedaImesAutomatica, AvanceAutomaticoPasos, LastSeenVersion, CarpetaSetup },
             new JsonSerializerOptions { WriteIndented = true });
 
         File.WriteAllText(_path, json);

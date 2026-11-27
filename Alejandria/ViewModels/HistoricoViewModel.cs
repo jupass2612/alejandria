@@ -145,6 +145,12 @@ public partial class HistoricoViewModel : ObservableObject
             var database = new ModelDatabaseService(_settings.DatabasePath);
             await database.InitializeAsync();
 
+            // Mismo producto que el original
+            if (string.IsNullOrWhiteSpace(nuevo.Producto))
+            {
+                nuevo.Producto = original.Producto;
+            }
+
             var nuevoId = await database.InsertAsync(nuevo);
             nuevo.Id = nuevoId;
 
@@ -191,7 +197,7 @@ public partial class HistoricoViewModel : ObservableObject
     }
 
     // PDF que justifica el cambio
-    public async Task<bool> AdjuntarJustificacionAsync(ModelRecord nuevo, string archivoOrigen)
+    public async Task<bool> AdjuntarJustificacionAsync(ModelRecord nuevo, string archivoOrigen, DatosDocumentoSetup datos)
     {
         try
         {
@@ -199,9 +205,10 @@ public partial class HistoricoViewModel : ObservableObject
             var database = new ModelDatabaseService(_settings.DatabasePath);
             await database.InitializeAsync();
 
-            var nombreGuardado = await DocumentAttachmentService.AdjuntarAsync(_settings.DatabasePath, nuevo.Id, archivoOrigen);
-            await database.UpdateDocumentoAdjuntoAsync(nuevo.Id, nombreGuardado);
-            nuevo.DocumentoAdjunto = nombreGuardado;
+            var ruta = await DocumentAttachmentService.GuardarAsync(_settings, nuevo, archivoOrigen, datos);
+            await database.UpdateDocumentoAdjuntoAsync(nuevo.Id, ruta, datos.Producto);
+            nuevo.DocumentoAdjunto = ruta;
+            nuevo.Producto = datos.Producto;
             return true;
         }
         catch (Exception ex)
@@ -231,7 +238,7 @@ public partial class HistoricoViewModel : ObservableObject
     }
 
     // Reemplaza el PDF de un modelo en Histórico con documento pendiente
-    public async Task<bool> AdjuntarPdfCorregidoAsync(ModelRecord modelo, string archivoOrigen)
+    public async Task<bool> AdjuntarPdfCorregidoAsync(ModelRecord modelo, string archivoOrigen, DatosDocumentoSetup datos)
     {
         try
         {
@@ -239,9 +246,10 @@ public partial class HistoricoViewModel : ObservableObject
             var database = new ModelDatabaseService(_settings.DatabasePath);
             await database.InitializeAsync();
 
-            var nombreGuardado = await DocumentAttachmentService.AdjuntarAsync(_settings.DatabasePath, modelo.Id, archivoOrigen);
-            await database.UpdateDocumentoAdjuntoAsync(modelo.Id, nombreGuardado);
-            modelo.DocumentoAdjunto = nombreGuardado;
+            var ruta = await DocumentAttachmentService.GuardarAsync(_settings, modelo, archivoOrigen, datos);
+            await database.UpdateDocumentoAdjuntoAsync(modelo.Id, ruta, datos.Producto);
+            modelo.DocumentoAdjunto = ruta;
+            modelo.Producto = datos.Producto;
 
             // Adjuntar aquí es la corrección, se regresa a Correcto
             var detalles = await database.GetDetallesDeModeloAsync(modelo.Id);

@@ -126,13 +126,19 @@ public sealed partial class AltasModelosPage : Page
             return;
         }
 
-        var ok = await ViewModel.AdjuntarDocumentoAsync(record, archivoOrigen);
+        var datos = await GuardarEnSetupDialog.PedirAsync(XamlRoot, record, archivoOrigen, DocumentAttachmentService.TipoNuevoModelo);
+        if (datos is null)
+        {
+            return;
+        }
+
+        var ok = await ViewModel.AdjuntarDocumentoAsync(record, archivoOrigen, datos);
         if (!ok)
         {
             return;
         }
 
-        ToastService.Mostrar("PDF adjuntado.");
+        ToastService.Mostrar("PDF guardado en Setup.");
 
         var areasPendientes = await ViewModel.ObtenerAreasPendientesDeCorreccionAsync(record.Id);
         if (areasPendientes.Count == 0)

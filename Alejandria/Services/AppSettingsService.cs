@@ -19,6 +19,26 @@ public class AppSettingsService
     // Carpeta de red de actualizaciones de Velopack (lo que genera vpk pack)
     public string UpdatesFolder { get; private set; } = string.Empty;
 
+    // Setup vive en el SharePoint de MIS Team; cada usuario elige en Ajustes su carpeta sincronizada
+    public string SharePointUrl { get; private set; } = SharePointUrlDefault;
+
+    private const string SharePointUrlDefault =
+        "https://onebcs.sharepoint.com/sites/MISTeam/Shared%20Documents/Forms/AllItems.aspx?id=%2Fsites%2FMISTeam%2FShared%20Documents%2FQuer%C3%A9taro%2FModels%2FSetup";
+
+    // Carpeta Setup de esta PC (preferences.json); vacío si no la han elegido
+    public string CarpetaSetup => _carpetaSetup ??= LeerCarpetaSetup();
+    private string? _carpetaSetup;
+
+    // Después de elegir otra carpeta
+    public void RecargarCarpetaSetup() => _carpetaSetup = null;
+
+    private static string LeerCarpetaSetup()
+    {
+        var preferencias = new UserPreferencesService();
+        preferencias.Load();
+        return preferencias.CarpetaSetup;
+    }
+
     public AppSettingsService()
     {
         _configPath = Path.Combine(AppContext.BaseDirectory, "appsettings.json");
@@ -26,6 +46,8 @@ public class AppSettingsService
 
     public void Load()
     {
+        _carpetaSetup = null;
+
         if (!File.Exists(_configPath))
         {
             CreateDefaultConfig();
@@ -69,6 +91,18 @@ public class AppSettingsService
             faltaAlgo = true;
         }
 
+        if (document.RootElement.TryGetProperty("Documentos", out var documentos)
+            && documentos.TryGetProperty("SharePointUrl", out _)
+            && !documentos.TryGetProperty("SharePointRuta", out _))
+        {
+            SharePointUrl = Texto(documentos, "SharePointUrl", SharePointUrlDefault);
+        }
+        else
+        {
+            // Config sin Documentos o con la búsqueda de carpeta de antes
+            faltaAlgo = true;
+        }
+
         // Config vieja con datos de Oracle, se limpia
         if (document.RootElement.TryGetProperty("ImesOracle", out _))
         {
@@ -88,6 +122,11 @@ public class AppSettingsService
         }
     }
 
+    private static string Texto(JsonElement padre, string nombre, string porDefecto = "") =>
+        padre.TryGetProperty(nombre, out var valor) && valor.ValueKind == JsonValueKind.String && !string.IsNullOrWhiteSpace(valor.GetString())
+            ? valor.GetString()!
+            : porDefecto;
+
     private void GuardarConfigActual()
     {
         try
@@ -103,6 +142,10 @@ public class AppSettingsService
                 Updates = new
                 {
                     Folder = UpdatesFolder
+                },
+                Documentos = new
+                {
+                    SharePointUrl
                 }
             };
 
@@ -129,6 +172,10 @@ public class AppSettingsService
             Updates = new
             {
                 Folder = @"\\sqromx-prfs01\Departments\IT\MES\Juan Pablo Solis\Alejandria\Actualizaciones"
+            },
+            Documentos = new
+            {
+                SharePointUrl = SharePointUrlDefault
             }
         };
 

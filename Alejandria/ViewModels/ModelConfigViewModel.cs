@@ -723,7 +723,7 @@ public partial class ModelConfigViewModel : ObservableObject
 
         try
         {
-            var rutaPdf = DocumentAttachmentService.ObtenerRutaCompleta(_settings.DatabasePath, Modelo.DocumentoAdjunto);
+            var rutaPdf = DocumentAttachmentService.ObtenerRutaCompleta(_settings, Modelo.DocumentoAdjunto);
             var candidatos = PdfSerialExtractorService.ExtraerCandidatosSerial(rutaPdf);
 
             if (candidatos.Count == 0)

@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## 1.25.0
+- Los PDFs ahora se guardan en el SharePoint de MIS Team (Querétaro\Models\Setup) con la estructura del equipo: Setup\<Producto>\01_New Model, 02_Model Change, 03_Flow Change. Cada usuario sincroniza la carpeta con OneDrive y la elige en Ajustes → Documentos en Setup → Elegir carpeta; si no la ha elegido, al adjuntar se la pide.
+- Al adjuntar, el producto, el tipo (NMR/MCR/FCR) y la fecha (Request Date) se sacan del PDF. Solo se pide el detalle opcional y si es la firmada, y se ve cómo va a quedar: AAAA-MM-DD_TIPO_NúmeroParte_Área_Detalle.pdf. Si el PDF no los trae (escaneo o formato viejo) salen los campos para elegirlos.
+- Producto nuevo se crea con sus carpetas 01, 02 y 03; al subir la firmada, la sin firmar se pasa a _Borradores.
+- Ajustes → "Migrar PDFs a Setup": copia los PDFs de la carpeta Documentos de la red a Setup; los originales se quedan como respaldo.
+
 ## 1.24.0
 - La plantilla que se llamaba Tesla ahora es **GM SMT** (mismas posiciones).
 - Nueva plantilla **Tesla**: PartNumberIndicator, ClientPartNumber, Revision, Separator, UniqueId, BuildSiteCode, BuildDate, ProductIdentifier y SerialNumberIndicator, cortados por posición.

@@ -68,6 +68,7 @@ public class ModelDatabaseService
             await EnsureColumnExistsAsync(connection, TableName, "NumeroParteBE", "TEXT");
             await EnsureColumnExistsAsync(connection, TableName, "NumeroParteTLA", "TEXT");
             await EnsureColumnExistsAsync(connection, TableName, "DocumentoAdjunto", "TEXT");
+            await EnsureColumnExistsAsync(connection, TableName, "Producto", "TEXT");
 
             await EnsureDetalleTableAsync(connection);
 
@@ -238,7 +239,7 @@ public class ModelDatabaseService
         using var connection = await OpenConnectionAsync();
         using var command = connection.CreateCommand();
         command.CommandText = $"""
-            SELECT Id, NumeroModelo, NombreModelo, NumeroParteSMT, NumeroParteBE, NumeroParteTLA, QuienRecibeDocumento, FechaSolicitud, QuienMandoDocumento, DocumentoAdjunto
+            SELECT Id, NumeroModelo, NombreModelo, NumeroParteSMT, NumeroParteBE, NumeroParteTLA, QuienRecibeDocumento, FechaSolicitud, QuienMandoDocumento, DocumentoAdjunto, Producto
             FROM {TableName}
             ORDER BY Id DESC;
             """;
@@ -261,7 +262,7 @@ public class ModelDatabaseService
         using (var command = connection.CreateCommand())
         {
             command.CommandText = $"""
-                SELECT Id, NumeroModelo, NombreModelo, NumeroParteSMT, NumeroParteBE, NumeroParteTLA, QuienRecibeDocumento, FechaSolicitud, QuienMandoDocumento, DocumentoAdjunto
+                SELECT Id, NumeroModelo, NombreModelo, NumeroParteSMT, NumeroParteBE, NumeroParteTLA, QuienRecibeDocumento, FechaSolicitud, QuienMandoDocumento, DocumentoAdjunto, Producto
                 FROM {TableName}
                 ORDER BY Id DESC;
                 """;
@@ -303,8 +304,8 @@ public class ModelDatabaseService
         using var connection = await OpenConnectionAsync();
         using var command = connection.CreateCommand();
         command.CommandText = $"""
-            INSERT INTO {TableName} (NumeroModelo, NombreModelo, NumeroParteSMT, NumeroParteBE, NumeroParteTLA, QuienRecibeDocumento, FechaSolicitud, QuienMandoDocumento)
-            VALUES ($numeroModelo, $nombreModelo, $parteSmt, $parteBe, $parteTla, $quienRecibe, $fechaSolicitud, $quienManda);
+            INSERT INTO {TableName} (NumeroModelo, NombreModelo, NumeroParteSMT, NumeroParteBE, NumeroParteTLA, QuienRecibeDocumento, FechaSolicitud, QuienMandoDocumento, Producto)
+            VALUES ($numeroModelo, $nombreModelo, $parteSmt, $parteBe, $parteTla, $quienRecibe, $fechaSolicitud, $quienManda, $producto);
             SELECT last_insert_rowid();
             """;
 
@@ -316,6 +317,7 @@ public class ModelDatabaseService
         command.Parameters.AddWithValue("$quienRecibe", string.IsNullOrEmpty(record.QuienRecibeDocumento) ? DBNull.Value : record.QuienRecibeDocumento);
         command.Parameters.AddWithValue("$fechaSolicitud", record.FechaSolicitud.ToString("O", CultureInfo.InvariantCulture));
         command.Parameters.AddWithValue("$quienManda", string.IsNullOrEmpty(record.QuienMandoDocumento) ? DBNull.Value : record.QuienMandoDocumento);
+        command.Parameters.AddWithValue("$producto", ToDb(record.Producto));
 
         var newId = await command.ExecuteScalarAsync();
         return Convert.ToInt32(newId, CultureInfo.InvariantCulture);
@@ -482,14 +484,15 @@ public class ModelDatabaseService
         await command.ExecuteNonQueryAsync();
     }
 
-    // Solo el nombre del PDF
-    public async Task UpdateDocumentoAdjuntoAsync(int modeloId, string nombreArchivo)
+    // El PDF (ruta relativa a Setup) y el producto
+    public async Task UpdateDocumentoAdjuntoAsync(int modeloId, string rutaDocumento, string producto)
     {
         using var connection = await OpenConnectionAsync();
         using var command = connection.CreateCommand();
-        command.CommandText = $"UPDATE {TableName} SET DocumentoAdjunto = $documento WHERE Id = $id;";
+        command.CommandText = $"UPDATE {TableName} SET DocumentoAdjunto = $documento, Producto = $producto WHERE Id = $id;";
         command.Parameters.AddWithValue("$id", modeloId);
-        command.Parameters.AddWithValue("$documento", ToDb(nombreArchivo));
+        command.Parameters.AddWithValue("$documento", ToDb(rutaDocumento));
+        command.Parameters.AddWithValue("$producto", ToDb(producto));
 
         await command.ExecuteNonQueryAsync();
     }
@@ -509,7 +512,8 @@ public class ModelDatabaseService
         QuienRecibeDocumento = ConfigStatusHelper.NormalizarResponsable(ReadString(reader, 6)),
         FechaSolicitud = DateTime.Parse(reader.GetString(7), CultureInfo.InvariantCulture),
         QuienMandoDocumento = ReadString(reader, 8),
-        DocumentoAdjunto = ReadString(reader, 9)
+        DocumentoAdjunto = ReadString(reader, 9),
+        Producto = ReadString(reader, 10)
     };
 
     private static DetalleConfiguracion ReadDetalle(SqliteDataReader reader) => new()

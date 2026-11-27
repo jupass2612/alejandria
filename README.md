@@ -80,8 +80,34 @@ Si sale que no puede copiar `Alejandria.exe`, la app está abierta: ciérrala y 
 - `DatabasePath`: la misma en todas las PCs. Las tablas y columnas nuevas se crean solas.
 - `ImesApi:BaseUrl`: vacío oculta Buscar en iMES y Probar.
 - `Updates:Folder`: carpeta de Velopack.
+- `Documentos:SharePointUrl`: link al Setup del SharePoint (botón Abrir en SharePoint).
 
-Junto a la base viven `Documentos` (PDFs adjuntos) y `Respaldos` (copia diaria, 30 días).
+Junto a la base vive `Respaldos` (copia diaria, 30 días) y `Documentos` (PDFs de antes de la 1.25).
+
+## PDFs en Setup
+
+Desde la 1.25 los PDFs se guardan en el SharePoint de MIS Team, `Shared Documents\Querétaro\Models\Setup`.
+Cada usuario sincroniza esa carpeta con OneDrive (en SharePoint: **Sincronizar** o **Agregar acceso
+directo a OneDrive**) y en **Ajustes → Documentos en Setup → Elegir carpeta** escoge dónde le quedó.
+La ruta se guarda en su `preferences.json`, no en appsettings. Si no ha elegido carpeta, al adjuntar
+se la pide (con el botón **Abrir en SharePoint** por si falta sincronizar).
+
+```
+Setup\<Producto>\01_New Model | 02_Model Change | 03_Flow Change | _Borradores
+AAAA-MM-DD_TIPO_NúmeroParte_Área_Detalle.pdf
+```
+
+- Al adjuntar sale **Guardar en Setup**: solo pide el detalle opcional y si es la firmada, y enseña cómo va a quedar.
+- Del PDF (`PdfSolicitudService`) salen: **tipo** por el título (New model & part number → NMR,
+  Model Change → MCR, Flow Model Change → FCR), **fecha** del Request Date y **producto** con los números
+  de parte que ya están en Setup y el Model Name contra los nombres de las carpetas.
+  Si no se pueden leer (escaneo o formato viejo) salen los campos para elegirlos; también hay "Cambiar producto o tipo".
+- Área = las del modelo con guion (SMT-BE-TLA).
+- Producto nuevo: se crea con 01, 02 y 03. Si llega la firmada, la sin firmar se pasa a `_Borradores`.
+- Si ya existe el mismo PDF solo se liga; si es otro con el mismo nombre pide un Detalle.
+- En la base va la ruta relativa a Setup. Los viejos (solo el nombre) se siguen abriendo de `Documentos`.
+- **Ajustes → Migrar PDFs a Setup** copia los de `Documentos` leyendo el producto, tipo y fecha de cada PDF
+  (si no trae tipo va como NMR); los que no tienen producto se eligen a mano. Los originales se quedan como respaldo.
 
 **SQLite en red**:
 
@@ -236,7 +262,8 @@ Alejandria/
 │   ├── SerialSpecPlantillas.cs       Plantillas GM SMT / GM / Tesla
 │   ├── ImesApiService.cs             API de iMES
 │   ├── PdfSerialExtractorService.cs  Seriales del PDF adjunto (PdfPig)
-│   ├── DocumentAttachmentService.cs  PDFs adjuntos
+│   ├── DocumentAttachmentService.cs  PDFs en Setup y migración
+│   ├── PdfSolicitudService.cs        Producto, tipo y fecha del formato de solicitud
 │   ├── ExcelExportService.cs         Reporte Excel (ClosedXML)
 │   ├── PdfReportService.cs           Reporte PDF (PDFsharp)
 │   ├── DatabaseBackupService.cs      Respaldo diario

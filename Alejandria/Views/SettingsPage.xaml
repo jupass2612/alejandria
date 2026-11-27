@@ -147,6 +147,49 @@
 
                     <Rectangle Height="1" Fill="{ThemeResource CardStrokeColorDefaultBrush}" />
 
+                    <!-- PDFs en la carpeta Setup -->
+                    <StackPanel Spacing="12">
+                        <Grid ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Spacing="2">
+                                <TextBlock Text="Documentos en Setup" Style="{ThemeResource BodyStrongTextBlockStyle}" />
+                                <TextBlock
+                                    x:Name="CarpetaSetupText"
+                                    Style="{ThemeResource CaptionTextBlockStyle}"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    TextWrapping="Wrap"
+                                    IsTextSelectionEnabled="True" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+                                <Button
+                                    x:Name="ElegirCarpetaSetupButton"
+                                    Content="Elegir carpeta"
+                                    Click="ElegirCarpetaSetupButton_Click" />
+                                <Button
+                                    x:Name="AbrirSharePointButton"
+                                    Content="Abrir en SharePoint"
+                                    Click="AbrirSharePointButton_Click" />
+                                <Button
+                                    x:Name="AbrirCarpetaSetupButton"
+                                    Content="Abrir carpeta"
+                                    Click="AbrirCarpetaSetupButton_Click" />
+                                <Button
+                                    x:Name="MigrarSetupButton"
+                                    Content="Migrar PDFs a Setup"
+                                    Click="MigrarSetupButton_Click" />
+                            </StackPanel>
+                        </Grid>
+                        <InfoBar
+                            x:Name="MigracionInfoBar"
+                            IsOpen="False"
+                            IsClosable="True" />
+                    </StackPanel>
+
+                    <Rectangle Height="1" Fill="{ThemeResource CardStrokeColorDefaultBrush}" />
+
                     <Grid ColumnSpacing="16">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />

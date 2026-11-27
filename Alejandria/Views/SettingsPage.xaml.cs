@@ -36,6 +36,7 @@ public sealed partial class SettingsPage : Page
         AvanceAutomaticoToggle.IsOn = _preferences.AvanceAutomaticoPasos;
         _settings.Load();
         VersionInstaladaText.Text = $"Versión instalada: {UpdateService.VersionActualTexto(_settings.UpdatesFolder)}";
+        RefrescarCarpetaSetup();
 
         // De aquí en adelante los eventos ya son cambios del usuario
         _isLoadingInitialState = false;
@@ -209,6 +210,181 @@ public sealed partial class SettingsPage : Page
         {
             MostrarResultado(InfoBarSeverity.Warning, $"No se pudo abrir la carpeta de registros: {LogService.Redactar(ex.Message)}");
         }
+    }
+
+    // Texto y botones según la carpeta Setup elegida en esta PC
+    private void RefrescarCarpetaSetup()
+    {
+        _settings.RecargarCarpetaSetup();
+        var haySetup = DocumentAttachmentService.ExisteCarpetaSetup(_settings);
+        CarpetaSetupText.Text = haySetup
+            ? $"Carpeta de esta PC: {_settings.CarpetaSetup}"
+            : string.IsNullOrWhiteSpace(_settings.CarpetaSetup)
+                ? "Elige la carpeta Setup del SharePoint de MIS Team (Querétaro\\Models\\Setup) sincronizada en esta PC. Si no la tienes, ábrela en SharePoint y dale Sincronizar."
+                : $"Ya no existe {_settings.CarpetaSetup}. Vuelve a elegir la carpeta.";
+        AbrirCarpetaSetupButton.IsEnabled = haySetup;
+        MigrarSetupButton.IsEnabled = haySetup;
+    }
+
+    private async void ElegirCarpetaSetupButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (await CarpetaSetupHelper.ElegirAsync(XamlRoot) is not null)
+        {
+            RefrescarCarpetaSetup();
+            MostrarMigracion(InfoBarSeverity.Success, "Carpeta Setup guardada para esta PC.");
+        }
+    }
+
+    private async void AbrirSharePointButton_Click(object sender, RoutedEventArgs e)
+    {
+        await Windows.System.Launcher.LaunchUriAsync(new Uri(_settings.SharePointUrl));
+    }
+
+    private void AbrirCarpetaSetupButton_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            FileOpenService.AbrirCarpeta(_settings.CarpetaSetup);
+        }
+        catch (Exception ex)
+        {
+            MostrarMigracion(InfoBarSeverity.Warning, $"No se pudo abrir la carpeta Setup: {LogService.Redactar(ex.Message)}");
+        }
+    }
+
+    // Copia los PDFs viejos de Documentos a Setup; los originales se quedan como respaldo
+    private async void MigrarSetupButton_Click(object sender, RoutedEventArgs e)
+    {
+        MigrarSetupButton.IsEnabled = false;
+
+        try
+        {
+            _settings.Load();
+            if (!DocumentAttachmentService.ExisteCarpetaSetup(_settings))
+            {
+                MostrarMigracion(InfoBarSeverity.Warning, "Primero elige la carpeta Setup de esta PC.");
+                return;
+            }
+
+            var database = new ModelDatabaseService(_settings.DatabasePath);
+            await database.InitializeAsync();
+
+            var pendientes = await DocumentAttachmentService.ContarPendientesDeMigrarAsync(database);
+            if (pendientes == 0)
+            {
+                MostrarMigracion(InfoBarSeverity.Success, "Todos los PDFs ya están en Setup.");
+                return;
+            }
+
+            var confirmar = new ContentDialog
+            {
+                XamlRoot = XamlRoot,
+                Title = "Migrar PDFs a Setup",
+                Content = $"Hay {pendientes} PDF(s) en la carpeta Documentos de la red. Se copian a Setup con el nombre AAAA-MM-DD_TIPO_NúmeroParte_Área.pdf.\n\n" +
+                          "El producto, el tipo y la fecha se leen de cada PDF; los que no tengan producto los eliges después. Si el mismo PDF ya está en Setup solo se liga. Los originales se quedan en Documentos.",
+                PrimaryButtonText = "Migrar",
+                CloseButtonText = "Cancelar",
+                DefaultButton = ContentDialogButton.Primary
+            };
+
+            if (await confirmar.ShowAsync() != ContentDialogResult.Primary)
+            {
+                return;
+            }
+
+            MostrarMigracion(InfoBarSeverity.Informational, "Migrando...");
+            var resultado = await DocumentAttachmentService.MigrarAsync(_settings, database);
+            var copiados = resultado.Copiados;
+            var ligados = resultado.Ligados;
+            var errores = resultado.Errores;
+            var sinProducto = resultado.SinProducto;
+
+            // Los que no se encontró producto se eligen a mano
+            if (sinProducto.Count > 0)
+            {
+                var elegidos = await ElegirProductosAsync(sinProducto);
+                if (elegidos.Count > 0)
+                {
+                    var segunda = await DocumentAttachmentService.MigrarAsync(_settings, database, elegidos);
+                    copiados += segunda.Copiados;
+                    ligados += segunda.Ligados;
+                    errores.AddRange(segunda.Errores);
+                    sinProducto = segunda.SinProducto;
+                }
+            }
+
+            var resumen = $"Copiados: {copiados} · Ya estaban (ligados): {ligados}";
+            if (sinProducto.Count > 0) resumen += $" · Sin producto: {sinProducto.Count} (vuelve a correr la migración para elegirlo)";
+            if (errores.Count > 0) resumen += $" · Errores: {errores.Count}\n{string.Join("\n", errores.Take(10))}";
+
+            MostrarMigracion(errores.Count > 0 || sinProducto.Count > 0 ? InfoBarSeverity.Warning : InfoBarSeverity.Success, resumen);
+        }
+        catch (Exception ex)
+        {
+            LogService.LogError("SettingsPage.MigrarSetupButton_Click", ex);
+            MostrarMigracion(InfoBarSeverity.Error, $"No se pudo migrar: {LogService.Redactar(ex.Message)}");
+        }
+        finally
+        {
+            MigrarSetupButton.IsEnabled = true;
+        }
+    }
+
+    // Un renglón por modelo para escribir o elegir su producto
+    private async Task<Dictionary<int, string>> ElegirProductosAsync(List<Models.ModelRecord> modelos)
+    {
+        var productos = DocumentAttachmentService.ListarProductos(_settings);
+        var cajas = new List<(Models.ModelRecord Modelo, AutoSuggestBox Caja)>();
+        var lista = new StackPanel { Spacing = 10 };
+
+        foreach (var modelo in modelos)
+        {
+            var caja = new AutoSuggestBox
+            {
+                Header = $"{modelo.NumeroModelo} · {modelo.NombreModelo} ({modelo.NumeroParteMostrado})",
+                PlaceholderText = "Producto",
+                HorizontalAlignment = HorizontalAlignment.Stretch
+            };
+            caja.TextChanged += (s, e) =>
+            {
+                if (e.Reason == AutoSuggestionBoxTextChangeReason.UserInput)
+                {
+                    var texto = s.Text ?? string.Empty;
+                    s.ItemsSource = productos.Where(p => p.Contains(texto, StringComparison.OrdinalIgnoreCase)).ToList();
+                }
+            };
+            caja.SuggestionChosen += (s, e) => s.Text = e.SelectedItem as string ?? s.Text;
+
+            cajas.Add((modelo, caja));
+            lista.Children.Add(caja);
+        }
+
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = $"Elige el producto de {modelos.Count} modelo(s)",
+            Content = new ScrollViewer { Content = lista, MaxHeight = 420, MinWidth = 480 },
+            PrimaryButtonText = "Migrar estos",
+            CloseButtonText = "Después",
+            DefaultButton = ContentDialogButton.Primary
+        };
+
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary)
+        {
+            return new Dictionary<int, string>();
+        }
+
+        // Los que se dejaron vacíos se quedan para después
+        return cajas
+            .Where(c => !string.IsNullOrWhiteSpace(c.Caja.Text))
+            .ToDictionary(c => c.Modelo.Id, c => c.Caja.Text.Trim());
+    }
+
+    private void MostrarMigracion(InfoBarSeverity severidad, string mensaje)
+    {
+        MigracionInfoBar.Severity = severidad;
+        MigracionInfoBar.Message = mensaje;
+        MigracionInfoBar.IsOpen = true;
     }
 
     private void MostrarResultado(InfoBarSeverity severidad, string mensaje)
