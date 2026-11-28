@@ -1,5 +1,8 @@
 # Historial de cambios
 
+## 1.26.0
+- Ver detalles (Histórico) ahora enseña los Work Orders activos en iMES de todos los números de parte del modelo (SMT, BE y TLA), con línea, ruta, estatus y fecha.
+
 ## 1.25.0
 - Los PDFs ahora se guardan en el SharePoint de MIS Team (Querétaro\Models\Setup) con la estructura del equipo: Setup\<Producto>\01_New Model, 02_Model Change, 03_Flow Change. Cada usuario sincroniza la carpeta con OneDrive y la elige en Ajustes → Documentos en Setup → Elegir carpeta; si no la ha elegido, al adjuntar se la pide.
 - Al adjuntar, el producto, el tipo (NMR/MCR/FCR) y la fecha (Request Date) se sacan del PDF. Solo se pide el detalle opcional y si es la firmada, y se ve cómo va a quedar: AAAA-MM-DD_TIPO_NúmeroParte_Área_Detalle.pdf. Si el PDF no los trae (escaneo o formato viejo) salen los campos para elegirlos.
