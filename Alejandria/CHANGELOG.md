@@ -1,5 +1,8 @@
 # Historial de cambios
 
+## 1.29.0
+- Configurar modelo: la barra de pasos muestra un círculo con el número de cada paso, que cambia a palomita verde cuando el paso está Terminado, y el paso actual se resalta con un fondo azul tenue.
+
 ## 1.28.0
 - Altas de Modelos: buscador (modelo, número o número de parte) y filtros por área y por quién recibe, con el conteo "Mostrando N de M".
 - Altas de Modelos: la columna Quién recibe es más ancha.
