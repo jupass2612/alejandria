@@ -1,5 +1,8 @@
 # Historial de cambios
 
+## 1.36.1
+- Corrige la compilación: ModeloResumenItem vuelve a existir en su propio archivo.
+
 ## 1.36.0
 - Se quitó la página Modelos del menú: se configura desde el botón Configurar de Altas de Modelos. "Ver modelos con retraso" de Estadísticas ahora lleva a Altas de Modelos.
 - Configurar modelo: el área activa se ve en azul, y Anterior / Siguiente / Guardar configuración quedan fijos abajo.
