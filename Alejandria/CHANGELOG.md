@@ -1,5 +1,8 @@
 # Historial de cambios
 
+## 1.37.2
+- Menú lateral: se quitó el bloque de logo y subtítulo de arriba, que repetía el nombre de la barra de título.
+
 ## 1.37.1
 - Paso 3: el serial de ejemplo ocupa todo el ancho y se parte en varias líneas, para ver completos los seriales largos.
 

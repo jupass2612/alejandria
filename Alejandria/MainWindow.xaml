@@ -122,18 +122,6 @@
                 </ResourceDictionary>
             </NavigationView.Resources>
 
-            <NavigationView.PaneHeader>
-                <StackPanel Orientation="Horizontal" Spacing="12" Margin="4,8,0,16">
-                    <Border Width="36" Height="36" CornerRadius="8" Background="{ThemeResource AppAccentBrush}">
-                        <FontIcon Glyph="&#xE80F;" FontSize="18" Foreground="White" />
-                    </Border>
-                    <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="{x:Bind ViewModel.AppTitle}" FontSize="16" FontWeight="Bold" />
-                        <TextBlock Text="Altas de modelos" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                    </StackPanel>
-                </StackPanel>
-            </NavigationView.PaneHeader>
-
             <NavigationView.PaneFooter>
                 <StackPanel Orientation="Horizontal" Spacing="12" Margin="12,12,12,16">
                     <Border Width="36" Height="36" CornerRadius="18" Background="{ThemeResource AppAccentBrush}">
