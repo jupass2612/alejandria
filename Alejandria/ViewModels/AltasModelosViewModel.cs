@@ -6,6 +6,12 @@ using Alejandria.Services;
 
 namespace Alejandria.ViewModels;
 
+// Pestaña de área con su conteo
+public record AreaTab(string Nombre, string Texto, bool Seleccionada)
+{
+    public bool NoSeleccionada => !Seleccionada;
+}
+
 // Altas de Modelos
 public partial class AltasModelosViewModel : ObservableObject
 {
@@ -20,6 +26,8 @@ public partial class AltasModelosViewModel : ObservableObject
     public const string TodosLosReceptores = "Todos";
 
     public IReadOnlyList<string> OpcionesArea { get; } = new[] { TodasLasAreas, "SMT-BE", "SMT", "BE", "TLA" };
+
+    public ObservableCollection<AreaTab> AreaTabs { get; } = new();
 
     public ObservableCollection<string> OpcionesRecibe { get; } = new() { TodosLosReceptores };
 
@@ -64,8 +72,23 @@ public partial class AltasModelosViewModel : ObservableObject
             Visibles.Add(r);
         }
 
+        ArmarTabs();
         ResumenFiltro = $"Mostrando {Visibles.Count} de {Records.Count}";
         OnPropertyChanged(nameof(MostrarSinResultados));
+    }
+
+    // Pestañas Todos / SMT-BE / SMT / BE / TLA con su conteo
+    private void ArmarTabs()
+    {
+        var actual = string.IsNullOrEmpty(FiltroArea) ? TodasLasAreas : FiltroArea;
+
+        AreaTabs.Clear();
+        foreach (var nombre in OpcionesArea)
+        {
+            var cuantos = nombre == TodasLasAreas ? Records.Count : Records.Count(r => r.AreasDisponibles.Contains(nombre));
+            var etiqueta = nombre == TodasLasAreas ? "Todos" : nombre;
+            AreaTabs.Add(new AreaTab(nombre, $"{etiqueta} · {cuantos}", nombre == actual));
+        }
     }
 
     // Lista de quién recibe con los nombres que hay en los registros
@@ -108,6 +131,9 @@ public partial class AltasModelosViewModel : ObservableObject
     private int totalEnCurso;
 
     [ObservableProperty]
+    private int totalPorVencer;
+
+    [ObservableProperty]
     private int totalAtrasados;
 
     [ObservableProperty]
@@ -117,6 +143,7 @@ public partial class AltasModelosViewModel : ObservableObject
     {
         TotalRegistrados = Records.Count;
         TotalEnCurso = Records.Count(r => !r.EsHistorico);
+        TotalPorVencer = Records.Count(r => r.PorVencer);
         TotalAtrasados = Records.Count(r => r.EstaAtrasado);
         TotalSinPdf = Records.Count(r => !r.EsHistorico && r.SinDocumento);
         ActualizarOpcionesRecibe();
@@ -186,6 +213,7 @@ public partial class AltasModelosViewModel : ObservableObject
             modelo.EsHistorico = resumen.EstatusGeneral == ConfigStatusHelper.Terminado;
             modelo.EstatusGeneral = resumen.EstatusGeneral;
             modelo.DiasRetraso = resumen.DiasRetraso;
+            modelo.PorVencer = !modelo.EsHistorico && resumen.DiasRetraso <= 0 && (resumen.FechaLimite.Date - DateTime.Today).Days <= 2;
 
             Records.Add(modelo);
         }

@@ -5,6 +5,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:models="using:Alejandria.Models"
+    xmlns:vm="using:Alejandria.ViewModels"
     xmlns:controls="using:Alejandria.Controls"
     mc:Ignorable="d"
     Background="Transparent">
@@ -14,26 +15,35 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- Título y botón -->
-        <Grid Grid.Row="0" ColumnSpacing="16">
+        <!-- Título, búsqueda y botón -->
+        <Grid Grid.Row="0" ColumnSpacing="12">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="300" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
             <TextBlock
                 Grid.Column="0"
-                Text="Seguimiento de Altas de Modelos"
+                Text="Altas de Modelos"
                 Style="{ThemeResource TitleTextBlockStyle}"
                 VerticalAlignment="Center"
                 TextWrapping="Wrap" />
 
-            <Button
+            <TextBox
                 Grid.Column="1"
+                VerticalAlignment="Center"
+                PlaceholderText="Buscar modelo o número de parte"
+                Text="{x:Bind ViewModel.Busqueda, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                MinHeight="40"
+                CornerRadius="{StaticResource ButtonCornerRadius}"
+                AutomationProperties.Name="Buscar modelo" />
+
+            <Button
+                Grid.Column="2"
                 VerticalAlignment="Center"
                 Style="{StaticResource CardPrimaryActionButtonStyle}"
                 ToolTipService.ToolTip="Añadir modelo (Ctrl+N)"
@@ -55,86 +65,67 @@
             IsClosable="False" />
 
         <!-- Resumen -->
-        <Grid Grid.Row="2" Margin="0,16,0,0" ColumnSpacing="16">
+        <Grid Grid.Row="2" Margin="0,16,0,0" ColumnSpacing="24">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <Border Grid.Column="0" Padding="20,14" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="{StaticResource CardCornerRadius}">
-                <StackPanel Spacing="2">
-                    <TextBlock Text="Registrados" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="13" />
-                    <TextBlock Text="{x:Bind ViewModel.TotalRegistrados, Mode=OneWay}" FontSize="28" FontWeight="Bold" Foreground="{ThemeResource AppAccentBrush}" />
-                </StackPanel>
+            <Border Grid.Column="0" Padding="20" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="{StaticResource CardCornerRadius}">
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid Width="44" Height="44" VerticalAlignment="Center">
+                        <Border CornerRadius="10" Opacity="0.15" Background="{ThemeResource AppAccentBrush}" />
+                        <FontIcon Glyph="&#xE8F1;" FontSize="20" Foreground="{ThemeResource AppAccentBrush}" />
+                    </Grid>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="Modelos registrados" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="13" />
+                        <TextBlock Text="{x:Bind ViewModel.TotalRegistrados, Mode=OneWay}" FontSize="28" FontWeight="Bold" Foreground="{ThemeResource AppAccentBrush}" />
+                    </StackPanel>
+                </Grid>
             </Border>
-            <Border Grid.Column="1" Padding="20,14" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="{StaticResource CardCornerRadius}">
-                <StackPanel Spacing="2">
-                    <TextBlock Text="En curso" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="13" />
-                    <TextBlock Text="{x:Bind ViewModel.TotalEnCurso, Mode=OneWay}" FontSize="28" FontWeight="Bold" Foreground="{ThemeResource AppWarningBrush}" />
-                </StackPanel>
+            <Border Grid.Column="1" Padding="20" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="{StaticResource CardCornerRadius}">
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid Width="44" Height="44" VerticalAlignment="Center">
+                        <Border CornerRadius="10" Opacity="0.15" Background="{ThemeResource AppWarningBrush}" />
+                        <FontIcon Glyph="&#xE823;" FontSize="20" Foreground="{ThemeResource AppWarningBrush}" />
+                    </Grid>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="Por vencer (2 días o menos)" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="13" />
+                        <TextBlock Text="{x:Bind ViewModel.TotalPorVencer, Mode=OneWay}" FontSize="28" FontWeight="Bold" Foreground="{ThemeResource AppWarningBrush}" />
+                    </StackPanel>
+                </Grid>
             </Border>
-            <Border Grid.Column="2" Padding="20,14" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="{StaticResource CardCornerRadius}">
-                <StackPanel Spacing="2">
-                    <TextBlock Text="Atrasados" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="13" />
-                    <TextBlock Text="{x:Bind ViewModel.TotalAtrasados, Mode=OneWay}" FontSize="28" FontWeight="Bold" Foreground="{ThemeResource AppDangerBrush}" />
-                </StackPanel>
+            <Border Grid.Column="2" Padding="20" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="{StaticResource CardCornerRadius}">
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid Width="44" Height="44" VerticalAlignment="Center">
+                        <Border CornerRadius="10" Opacity="0.15" Background="{ThemeResource AppDangerBrush}" />
+                        <FontIcon Glyph="&#xE7BA;" FontSize="20" Foreground="{ThemeResource AppDangerBrush}" />
+                    </Grid>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="Fuera de plazo" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="13" />
+                        <TextBlock Text="{x:Bind ViewModel.TotalAtrasados, Mode=OneWay}" FontSize="28" FontWeight="Bold" Foreground="{ThemeResource AppDangerBrush}" />
+                    </StackPanel>
+                </Grid>
             </Border>
-            <Border Grid.Column="3" Padding="20,14" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="{StaticResource CardCornerRadius}">
-                <StackPanel Spacing="2">
-                    <TextBlock Text="Sin PDF" Foreground="{ThemeResource TextFillColorSecondaryBrush}" FontSize="13" />
-                    <TextBlock Text="{x:Bind ViewModel.TotalSinPdf, Mode=OneWay}" FontSize="28" FontWeight="Bold" Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
-                </StackPanel>
-            </Border>
-        </Grid>
-
-        <!-- Búsqueda y filtros -->
-        <Grid Grid.Row="3" Margin="0,16,0,0" ColumnSpacing="12">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="180" />
-                <ColumnDefinition Width="220" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-
-            <TextBox
-                Grid.Column="0"
-                PlaceholderText="Buscar por modelo, número o número de parte"
-                Text="{x:Bind ViewModel.Busqueda, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                MinHeight="40"
-                CornerRadius="{StaticResource ButtonCornerRadius}"
-                AutomationProperties.Name="Buscar modelo" />
-
-            <ComboBox
-                Grid.Column="1"
-                HorizontalAlignment="Stretch"
-                MinHeight="40"
-                CornerRadius="{StaticResource ButtonCornerRadius}"
-                ItemsSource="{x:Bind ViewModel.OpcionesArea}"
-                SelectedItem="{x:Bind ViewModel.FiltroArea, Mode=TwoWay}"
-                AutomationProperties.Name="Filtrar por área" />
-
-            <ComboBox
-                Grid.Column="2"
-                HorizontalAlignment="Stretch"
-                MinHeight="40"
-                CornerRadius="{StaticResource ButtonCornerRadius}"
-                ItemsSource="{x:Bind ViewModel.OpcionesRecibe}"
-                SelectedItem="{x:Bind ViewModel.FiltroRecibe, Mode=TwoWay}"
-                AutomationProperties.Name="Filtrar por quién recibe" />
-
-            <TextBlock
-                Grid.Column="3"
-                VerticalAlignment="Center"
-                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                Text="{x:Bind ViewModel.ResumenFiltro, Mode=OneWay}" />
         </Grid>
 
         <!-- Tabla -->
         <Border
-            Grid.Row="4"
-            Margin="0,16,0,0"
+            Grid.Row="3"
+            Margin="0,24,0,0"
             Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
             BorderThickness="1"
@@ -142,73 +133,161 @@
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
-                <!-- Encabezado -->
+                <!-- Pestañas de área y quién recibe -->
                 <Grid
                     Grid.Row="0"
-                    Padding="20,14"
+                    Padding="20,12"
                     ColumnSpacing="12"
-                    Background="{ThemeResource CardStrokeColorDefaultBrush}">
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="0,0,0,1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="200" />
+                    </Grid.ColumnDefinitions>
+
+                    <ItemsControl Grid.Column="0" ItemsSource="{x:Bind ViewModel.AreaTabs, Mode=OneWay}" VerticalAlignment="Center">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" Spacing="8" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:AreaTab">
+                                <Button
+                                    Tag="{x:Bind Nombre}"
+                                    Click="AreaTab_Click"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Padding="12,6"
+                                    CornerRadius="8">
+                                    <Grid>
+                                        <Border Margin="-12,-6" CornerRadius="8" Opacity="0.12" Background="{ThemeResource AppAccentBrush}" Visibility="{x:Bind Seleccionada, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                        <TextBlock Text="{x:Bind Texto}" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource AppAccentBrush}" Visibility="{x:Bind Seleccionada, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                        <TextBlock Text="{x:Bind Texto}" FontSize="13" FontWeight="Medium" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="{x:Bind NoSeleccionada, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                    </Grid>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock
+                        Grid.Column="1"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        FontSize="12"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Text="{x:Bind ViewModel.ResumenFiltro, Mode=OneWay}" />
+
+                    <TextBlock
+                        Grid.Column="2"
+                        VerticalAlignment="Center"
+                        FontSize="13"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Text="Quién recibe" />
+
+                    <ComboBox
+                        Grid.Column="3"
+                        HorizontalAlignment="Stretch"
+                        MinHeight="36"
+                        CornerRadius="{StaticResource ButtonCornerRadius}"
+                        ItemsSource="{x:Bind ViewModel.OpcionesRecibe}"
+                        SelectedItem="{x:Bind ViewModel.FiltroRecibe, Mode=TwoWay}"
+                        AutomationProperties.Name="Filtrar por quién recibe" />
+                </Grid>
+
+                <!-- Encabezado -->
+                <Grid
+                    Grid.Row="1"
+                    Padding="20,10"
+                    ColumnSpacing="12"
+                    Background="{ThemeResource AppBackgroundBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="0,0,0,1">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" MinWidth="170" />
-                        <ColumnDefinition Width="100" />
+                        <ColumnDefinition Width="110" />
                         <ColumnDefinition Width="170" />
                         <ColumnDefinition Width="100" />
-                        <ColumnDefinition Width="130" />
-                        <ColumnDefinition Width="110" />
+                        <ColumnDefinition Width="120" />
                         <ColumnDefinition Width="140" />
-                        <ColumnDefinition Width="90" />
+                        <ColumnDefinition Width="170" />
                     </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" Text="Modelo" Style="{ThemeResource BodyStrongTextBlockStyle}" />
-                    <TextBlock Grid.Column="1" Text="Áreas" Style="{ThemeResource BodyStrongTextBlockStyle}" />
-                    <TextBlock Grid.Column="2" Text="Quién recibe" Style="{ThemeResource BodyStrongTextBlockStyle}" />
-                    <TextBlock Grid.Column="3" Text="Solicitud" Style="{ThemeResource BodyStrongTextBlockStyle}" />
-                    <TextBlock Grid.Column="4" Text="Quién mandó" Style="{ThemeResource BodyStrongTextBlockStyle}" />
-                    <TextBlock Grid.Column="5" Text="Estatus" Style="{ThemeResource BodyStrongTextBlockStyle}" />
-                    <TextBlock Grid.Column="6" Text="Plazo" Style="{ThemeResource BodyStrongTextBlockStyle}" />
-                    <TextBlock Grid.Column="7" Text="" />
+                    <TextBlock Grid.Column="0" Text="Modelo" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock Grid.Column="1" Text="Áreas" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock Grid.Column="2" Text="Recibe" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock Grid.Column="3" Text="Solicitud" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock Grid.Column="4" Text="Estatus" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock Grid.Column="5" Text="Plazo" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                 </Grid>
 
                 <!-- Filas -->
                 <ListView
-                    Grid.Row="1"
+                    Grid.Row="2"
                     ItemsSource="{x:Bind ViewModel.Visibles}"
                     SelectionMode="None"
                     IsItemClickEnabled="False">
                     <ListView.ItemTemplate>
                         <DataTemplate x:DataType="models:ModelRecord">
-                            <Grid Padding="20,12" ColumnSpacing="12">
+                            <Border BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,0,0,1" MinHeight="64">
+                            <Grid Padding="20,10" ColumnSpacing="12">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" MinWidth="170" />
-                                    <ColumnDefinition Width="100" />
+                                    <ColumnDefinition Width="110" />
                                     <ColumnDefinition Width="170" />
                                     <ColumnDefinition Width="100" />
-                                    <ColumnDefinition Width="130" />
-                                    <ColumnDefinition Width="110" />
+                                    <ColumnDefinition Width="120" />
                                     <ColumnDefinition Width="140" />
-                                    <ColumnDefinition Width="90" />
+                                    <ColumnDefinition Width="170" />
                                 </Grid.ColumnDefinitions>
+
                                 <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
                                     <TextBlock Text="{x:Bind NombreModelo}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{x:Bind NombreModelo}" />
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
                                         <TextBlock Text="{x:Bind NumeroModelo}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                        <TextBlock Text="·" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                        <TextBlock Text="PDF adjunto" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource AppSuccessBrush}" Visibility="{x:Bind TieneDocumentoAdjunto, Converter={StaticResource BoolToVisibilityConverter}}" />
                                         <StackPanel Orientation="Horizontal" Spacing="4" Visibility="{x:Bind SinDocumento, Converter={StaticResource BoolToVisibilityConverter}}">
                                             <FontIcon Glyph="&#xE7BA;" FontSize="12" Foreground="{ThemeResource AppWarningBrush}" />
                                             <TextBlock Text="Sin PDF" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource AppWarningBrush}" />
                                         </StackPanel>
                                     </StackPanel>
                                 </StackPanel>
-                                <TextBlock Grid.Column="1" Text="{x:Bind AreasAplicablesTexto}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{x:Bind AreasAplicablesTexto}" />
-                                <TextBlock Grid.Column="2" Text="{x:Bind QuienRecibeDocumento}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{x:Bind QuienRecibeDocumento}" />
-                                <TextBlock Grid.Column="3" Text="{x:Bind FechaSolicitudTexto}" VerticalAlignment="Center" />
-                                <TextBlock Grid.Column="4" Text="{x:Bind QuienMandoDocumento}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{x:Bind QuienMandoDocumento}" />
-                                <controls:StatusBadge Grid.Column="5" Status="{x:Bind EstatusGeneral}" VerticalAlignment="Center" />
-                                <TextBlock Grid.Column="6" Text="{x:Bind PlazoTexto}" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{ThemeResource AppDangerBrush}" Visibility="{x:Bind EstaAtrasado, Converter={StaticResource BoolToVisibilityConverter}}" />
-                                <TextBlock Grid.Column="6" Text="{x:Bind PlazoTexto}" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="{x:Bind EnPlazo, Converter={StaticResource BoolToVisibilityConverter}}" />
 
-                                <StackPanel Grid.Column="7" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <ItemsControl Grid.Column="1" VerticalAlignment="Center" ItemsSource="{x:Bind AreasDisponibles}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal" Spacing="6" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="x:String">
+                                            <Border Height="24" Padding="8,0" CornerRadius="6" Background="{ThemeResource SubtleFillColorSecondaryBrush}">
+                                                <TextBlock Text="{x:Bind}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <TextBlock Grid.Column="2" Text="{x:Bind QuienRecibeDocumento}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{x:Bind QuienRecibeDocumento}" />
+                                <TextBlock Grid.Column="3" Text="{x:Bind FechaSolicitudTexto}" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" ToolTipService.ToolTip="{x:Bind QuienMandoDocumento}" />
+
+                                <Border Grid.Column="4" Height="24" Padding="10,0" CornerRadius="12" HorizontalAlignment="Left" VerticalAlignment="Center" Background="{x:Bind EstatusGeneral, Converter={StaticResource StatusToTintBrushConverter}}">
+                                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                        <Ellipse Width="6" Height="6" VerticalAlignment="Center" Fill="{x:Bind EstatusGeneral, Converter={StaticResource StatusToBrushConverter}}" />
+                                        <TextBlock Text="{x:Bind EstatusGeneral}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Border>
+
+                                <TextBlock Grid.Column="5" Text="{x:Bind PlazoTexto}" VerticalAlignment="Center" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource AppDangerBrush}" Visibility="{x:Bind EstaAtrasado, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                <TextBlock Grid.Column="5" Text="{x:Bind PlazoTexto}" VerticalAlignment="Center" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="{x:Bind EnPlazo, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+                                <StackPanel Grid.Column="6" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Center">
                                     <!-- Ya en Histórico -->
                                     <Border
                                         Padding="8,2"
@@ -219,6 +298,19 @@
                                         Visibility="{x:Bind EsHistorico, Converter={StaticResource BoolToVisibilityConverter}}">
                                         <FontIcon Glyph="&#xE72E;" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                     </Border>
+
+                                    <Button
+                                        Tag="{x:Bind}"
+                                        Click="ConfigurarButton_Click"
+                                        Padding="14,6"
+                                        FontSize="13"
+                                        FontWeight="SemiBold"
+                                        CornerRadius="8"
+                                        Content="Configurar"
+                                        Foreground="{ThemeResource AppAccentBrush}"
+                                        Background="Transparent"
+                                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                        Visibility="{x:Bind PuedeEditar, Converter={StaticResource BoolToVisibilityConverter}}" />
 
                                     <Button
                                         Background="Transparent"
@@ -263,6 +355,7 @@
                                     </Button>
                                 </StackPanel>
                             </Grid>
+                            </Border>
                         </DataTemplate>
                     </ListView.ItemTemplate>
                     <ListView.ItemContainerStyle>
@@ -276,7 +369,7 @@
 
                 <!-- El filtro no deja ver nada -->
                 <StackPanel
-                    Grid.Row="1"
+                    Grid.Row="2"
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center"
                     Spacing="8"
@@ -288,7 +381,7 @@
 
                 <!-- Cargando / sin altas -->
                 <controls:EmptyState
-                    Grid.Row="1"
+                    Grid.Row="2"
                     Glyph="&#xE80F;"
                     Title="Todavía no hay altas registradas"
                     Message="Cuando llegue una solicitud de modelo nuevo, regístrala aquí con su PDF."

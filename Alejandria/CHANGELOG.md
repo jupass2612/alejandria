@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 1.31.0
+- Altas de Modelos rehecha como la propuesta: tres tarjetas con ícono (Modelos registrados, Por vencer a 2 días o menos, Fuera de plazo), búsqueda junto al botón Añadir modelo y pestañas de área con conteo (Todos, SMT-BE, SMT, BE, TLA).
+- Altas de Modelos: las áreas salen como etiquetas, el estatus como píldora con punto, "PDF adjunto" / "Sin PDF" junto al número y un botón Configurar en cada fila. "Quién mandó" pasó al tooltip de la fecha de solicitud.
+
 ## 1.30.0
 - Estadísticas: nueva tarjeta "Atención requerida" con los modelos que más urgen (atrasados, con documento por corregir o sin PDF), con etiqueta de color.
 - Estadísticas: el número de cada KPI se ve más grande.

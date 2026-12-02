@@ -33,6 +33,23 @@ public sealed partial class AltasModelosPage : Page
         }
     }
 
+    // Pestañas de área
+    private void AreaTab_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: string area })
+        {
+            ViewModel.FiltroArea = area;
+        }
+    }
+
+    private void ConfigurarButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: ModelRecord modelo })
+        {
+            Frame.Navigate(typeof(ModelConfigPage), modelo);
+        }
+    }
+
     private async void AddModelButton_Click(object sender, RoutedEventArgs e) => await AbrirAñadirModeloAsync();
 
     public async Task AbrirAñadirModeloAsync()

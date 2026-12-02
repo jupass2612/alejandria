@@ -128,6 +128,8 @@ public class ModelRecord
     // Datos de la tabla, se llenan al cargar
     public string EstatusGeneral { get; set; } = "Pendiente";
     public int DiasRetraso { get; set; }
+    public bool PorVencer { get; set; }
+    public bool TieneDocumento => TieneDocumentoAdjunto;
     public bool EstaAtrasado => !EsHistorico && DiasRetraso > 0;
     public bool EnPlazo => !EstaAtrasado;
     public bool SinDocumento => !TieneDocumentoAdjunto;
