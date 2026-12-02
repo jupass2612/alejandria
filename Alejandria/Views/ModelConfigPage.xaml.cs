@@ -59,7 +59,7 @@ public sealed partial class ModelConfigPage : Page
 
         _preferences.Load();
 
-        HeaderSubtitleText.Text = $"{modelo.NumeroModelo} · {modelo.NombreModelo}";
+        HeaderSubtitleText.Text = $"Modelos / {modelo.NombreModelo} · {modelo.NumeroModelo}";
 
         await ViewModel.InitializeAsync(modelo);
 

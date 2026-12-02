@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 1.34.0
+- Configurar modelo como la propuesta: encabezado con ruta (Modelos / nombre), título, píldora "BD iMES · estatus (N de 3)" y botón Guardar cambios arriba.
+- "Probar serial" pasó a un panel a la derecha, visible en el Paso 3, con el resultado y el payload completo del endpoint.
+
 ## 1.33.1
 - Estadísticas: las tarjetas de KPI ya no cortan el texto y llenan el ancho; la gráfica de altas es más alta para igualar a Atención requerida.
 
