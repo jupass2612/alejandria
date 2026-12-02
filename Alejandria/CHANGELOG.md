@@ -1,5 +1,8 @@
 # Historial de cambios
 
+## 1.39.0
+- Ajustes como la propuesta: página a todo el ancho con secciones (Apariencia, Comportamiento, Actualizaciones, Documentos y Diagnóstico), cada ajuste con su control alineado a la derecha, y la ruta de Documentos en Setup en su propia caja con los botones en una fila.
+
 ## 1.38.0
 - Histórico como la propuesta: título con conteo y búsqueda arriba, aviso de archivado en franja azul, pestañas por área con conteo, y la tabla con Modelo (nombre y número juntos), áreas como etiquetas, estatus en píldora, solicitud y acciones.
 
