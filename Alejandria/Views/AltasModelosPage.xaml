@@ -153,7 +153,7 @@
                     Background="{ThemeResource CardStrokeColorDefaultBrush}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" MinWidth="170" />
-                        <ColumnDefinition Width="80" />
+                        <ColumnDefinition Width="100" />
                         <ColumnDefinition Width="170" />
                         <ColumnDefinition Width="100" />
                         <ColumnDefinition Width="130" />
@@ -182,7 +182,7 @@
                             <Grid Padding="20,12" ColumnSpacing="12">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" MinWidth="170" />
-                                    <ColumnDefinition Width="80" />
+                                    <ColumnDefinition Width="100" />
                                     <ColumnDefinition Width="170" />
                                     <ColumnDefinition Width="100" />
                                     <ColumnDefinition Width="130" />
