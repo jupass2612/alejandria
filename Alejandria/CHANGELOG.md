@@ -1,5 +1,8 @@
 # Historial de cambios
 
+## 1.38.0
+- Histórico como la propuesta: título con conteo y búsqueda arriba, aviso de archivado en franja azul, pestañas por área con conteo, y la tabla con Modelo (nombre y número juntos), áreas como etiquetas, estatus en píldora, solicitud y acciones.
+
 ## 1.37.2
 - Menú lateral: se quitó el bloque de logo y subtítulo de arriba, que repetía el nombre de la barra de título.
 

@@ -27,6 +27,14 @@ public sealed partial class HistoricoPage : Page
         ViewModel.FiltroTexto = SearchBox.Text;
     }
 
+    private void AreaTab_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: string area })
+        {
+            ViewModel.FiltroArea = area;
+        }
+    }
+
     private async void VerDetallesButton_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not Button { Tag: ModelRecord modelo })
