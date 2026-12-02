@@ -8,6 +8,7 @@
     CornerRadius="16">
 
     <ContentDialog.Resources>
+        <ResourceDictionary>
         <!-- Más ancho que el estándar para las tres columnas -->
         <x:Double x:Key="ContentDialogMaxWidth">720</x:Double>
         <Thickness x:Key="ContentDialogPadding">32</Thickness>
@@ -24,6 +25,7 @@
                 <SolidColorBrush x:Key="DialogSoftBrush" Color="#1F2937" />
             </ResourceDictionary>
         </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
     </ContentDialog.Resources>
 
     <StackPanel Spacing="24" MinWidth="620">
