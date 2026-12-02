@@ -74,12 +74,14 @@
                                     <Grid>
                                         <TextBlock
                                             Text="{x:Bind Value}"
-                                            Style="{ThemeResource SubtitleTextBlockStyle}"
+                                            FontSize="28"
+                                            FontWeight="Bold"
                                             Foreground="{x:Bind Tono, Converter={StaticResource KpiTonoToBrushConverter}}"
                                             Visibility="{x:Bind TieneTono, Converter={StaticResource BoolToVisibilityConverter}}" />
                                         <TextBlock
                                             Text="{x:Bind Value}"
-                                            Style="{ThemeResource SubtitleTextBlockStyle}"
+                                            FontSize="28"
+                                            FontWeight="Bold"
                                             Visibility="{x:Bind TieneTono, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Invert}" />
                                     </Grid>
                                     <TextBlock
@@ -92,6 +94,59 @@
                         </DataTemplate>
                     </ItemsRepeater.ItemTemplate>
                 </ItemsRepeater>
+
+                <!-- Atención requerida -->
+                <Border
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource CardCornerRadius}"
+                    Padding="24">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="Atención requerida" Style="{ThemeResource SubtitleTextBlockStyle}" />
+
+                        <TextBlock
+                            Text="Nada urgente por ahora."
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Visibility="{x:Bind ViewModel.TieneAtencion, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Invert}" />
+
+                        <ItemsControl ItemsSource="{x:Bind ViewModel.Atencion}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Spacing="8" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:AtencionItem">
+                                    <Border
+                                        Padding="14,10"
+                                        CornerRadius="8"
+                                        Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                                        BorderThickness="4,0,0,0"
+                                        BorderBrush="{x:Bind Tono, Converter={StaticResource KpiTonoToBrushConverter}}">
+                                        <Grid ColumnSpacing="16">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" Spacing="2">
+                                                <TextBlock Text="{x:Bind Titulo}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{x:Bind Detalle}" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                            <TextBlock
+                                                Grid.Column="1"
+                                                VerticalAlignment="Center"
+                                                Text="{x:Bind Etiqueta}"
+                                                FontSize="12"
+                                                FontWeight="Bold"
+                                                Foreground="{x:Bind Tono, Converter={StaticResource KpiTonoToBrushConverter}}" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
 
                 <!-- Reportes -->
                 <Border

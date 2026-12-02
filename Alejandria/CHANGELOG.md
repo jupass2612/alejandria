@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 1.30.0
+- Estadísticas: nueva tarjeta "Atención requerida" con los modelos que más urgen (atrasados, con documento por corregir o sin PDF), con etiqueta de color.
+- Estadísticas: el número de cada KPI se ve más grande.
+
 ## 1.29.0
 - Configurar modelo: la barra de pasos muestra un círculo con el número de cada paso, que cambia a palomita verde cuando el paso está Terminado, y el paso actual se resalta con un fondo azul tenue.
 

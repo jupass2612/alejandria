@@ -17,6 +17,17 @@ public class KpiItem
     public bool TieneTono => !string.IsNullOrEmpty(Tono);
 }
 
+// Modelo que pide atención: atrasado, documento por corregir o sin PDF
+public class AtencionItem
+{
+    public required string Titulo { get; init; }
+    public required string Detalle { get; init; }
+    public required string Etiqueta { get; init; }
+
+    // Danger o Warning
+    public required string Tono { get; init; }
+}
+
 // Configuraciones por responsable, con barra proporcional
 public class ResponsableResumenItem
 {
@@ -72,6 +83,9 @@ public partial class EstadisticasViewModel : ObservableObject
 
     public ObservableCollection<KpiItem> Kpis { get; } = new();
     public ObservableCollection<ResponsableResumenItem> Responsables { get; } = new();
+    public ObservableCollection<AtencionItem> Atencion { get; } = new();
+
+    public bool TieneAtencion => Atencion.Count > 0;
 
     // Selector de modelos del reporte especializado
 
@@ -142,6 +156,63 @@ public partial class EstadisticasViewModel : ObservableObject
 
     private static bool Contiene(string campo, string texto) =>
         !string.IsNullOrEmpty(campo) && campo.Contains(texto, StringComparison.OrdinalIgnoreCase);
+
+    // Los que más urgen primero, máximo 6
+    private void ArmarAtencion(List<ModeloResumenItem> resumenes, Dictionary<int, List<DetalleConfiguracion>> detalles)
+    {
+        var items = new List<(int Prioridad, int Dias, AtencionItem Item)>();
+
+        foreach (var r in resumenes)
+        {
+            if (r.EstatusGeneral == ConfigStatusHelper.Terminado)
+            {
+                continue;
+            }
+
+            var modelo = r.Modelo;
+            detalles.TryGetValue(modelo.Id, out var detallesDelModelo);
+            var quien = string.IsNullOrWhiteSpace(modelo.QuienRecibeDocumento) ? "sin responsable" : modelo.QuienRecibeDocumento;
+
+            if (r.DiasRetraso > 0)
+            {
+                items.Add((0, r.DiasRetraso, new AtencionItem
+                {
+                    Titulo = modelo.NombreModelo,
+                    Detalle = $"{r.RetrasoTexto} · {quien}",
+                    Etiqueta = "RETRASO",
+                    Tono = "Danger"
+                }));
+            }
+            else if (ConfigStatusHelper.TieneDocumentoPendienteCorreccion(detallesDelModelo))
+            {
+                items.Add((1, 0, new AtencionItem
+                {
+                    Titulo = modelo.NombreModelo,
+                    Detalle = $"Documento pendiente a correcciones · {quien}",
+                    Etiqueta = "DOCUMENTO",
+                    Tono = "Danger"
+                }));
+            }
+            else if (!modelo.TieneDocumentoAdjunto)
+            {
+                items.Add((2, 0, new AtencionItem
+                {
+                    Titulo = modelo.NombreModelo,
+                    Detalle = $"Sin PDF adjunto · vence {r.FechaLimiteTexto}",
+                    Etiqueta = "SIN PDF",
+                    Tono = "Warning"
+                }));
+            }
+        }
+
+        Atencion.Clear();
+        foreach (var x in items.OrderBy(i => i.Prioridad).ThenByDescending(i => i.Dias).Take(6))
+        {
+            Atencion.Add(x.Item);
+        }
+
+        OnPropertyChanged(nameof(TieneAtencion));
+    }
 
     public async Task InitializeAsync()
     {
@@ -229,6 +300,8 @@ public partial class EstadisticasViewModel : ObservableObject
                 }
             }
             AplicarFiltroBusqueda();
+
+            ArmarAtencion(modelosResumen, detalles);
 
             var total = modelos.Count;
             var porcentaje = total > 0 ? Math.Round(100.0 * terminados / total) : 0;
