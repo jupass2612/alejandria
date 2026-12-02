@@ -57,8 +57,8 @@
                 <ItemsRepeater ItemsSource="{x:Bind ViewModel.Kpis}">
                     <ItemsRepeater.Layout>
                         <UniformGridLayout
-                            MinItemWidth="220"
-                            MinItemHeight="120"
+                            MinItemWidth="280"
+                            MinItemHeight="148"
                             ItemsStretch="Fill"
                             MinRowSpacing="24"
                             MinColumnSpacing="24" />
@@ -132,7 +132,7 @@
                                     </ItemsRepeater.Layout>
                                     <ItemsRepeater.ItemTemplate>
                                         <DataTemplate x:DataType="vm:SemanaItem">
-                                            <Grid Height="200">
+                                            <Grid Height="270">
                                                 <Grid.RowDefinitions>
                                                     <RowDefinition Height="*" />
                                                     <RowDefinition Height="Auto" />

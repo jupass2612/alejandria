@@ -1,5 +1,8 @@
 # Historial de cambios
 
+## 1.33.1
+- Estadísticas: las tarjetas de KPI ya no cortan el texto y llenan el ancho; la gráfica de altas es más alta para igualar a Atención requerida.
+
 ## 1.33.0
 - Estadísticas como la propuesta: cuatro KPIs en una fila (Total de modelos, Terminados, En Proceso, Fuera de plazo) con su línea de apoyo, gráfica de altas por semana (últimas 6) y "Atención requerida" a un lado con el botón "Ver modelos con retraso", que abre Modelos filtrado en Atrasados.
 - Los datos de Pendientes, documento por corregir y % completado pasaron a la línea de apoyo de los KPIs.

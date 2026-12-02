@@ -192,7 +192,7 @@ public partial class EstadisticasViewModel : ObservableObject
             {
                 Etiqueta = inicio == lunesActual ? "Esta semana" : inicio.ToString("dd/MM"),
                 Valor = cuantos.ToString(),
-                Alto = maximo > 0 ? Math.Max(4, 150.0 * cuantos / maximo) : 4
+                Alto = maximo > 0 ? Math.Max(4, 200.0 * cuantos / maximo) : 4
             });
         }
     }
@@ -351,7 +351,7 @@ public partial class EstadisticasViewModel : ObservableObject
             Kpis.Clear();
             Kpis.Add(new KpiItem { Label = "Total de modelos", Value = total.ToString(), Nota = $"{delMes} registrado{(delMes == 1 ? string.Empty : "s")} este mes" });
             Kpis.Add(new KpiItem { Label = "Terminados", Value = terminados.ToString(), Tono = "Success", Nota = $"{porcentaje:0}% completado" });
-            Kpis.Add(new KpiItem { Label = "En Proceso", Value = enProceso.ToString(), Tono = "Warning", Nota = $"{pendientes} pendiente{(pendientes == 1 ? string.Empty : "s")} · {bloqueados} con documento por corregir" });
+            Kpis.Add(new KpiItem { Label = "En Proceso", Value = enProceso.ToString(), Tono = "Warning", Nota = $"{pendientes} pendiente{(pendientes == 1 ? string.Empty : "s")} · {bloqueados} por corregir" });
             Kpis.Add(new KpiItem { Label = "Fuera de plazo", Value = fueraDePlazo.ToString(), Tono = "Danger", Nota = fueraDePlazo > 0 ? "Requiere atención" : "Todo en plazo" });
 
             ArmarSemanas(modelos);
