@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 1.28.0
+- Altas de Modelos: buscador (modelo, número o número de parte) y filtros por área y por quién recibe, con el conteo "Mostrando N de M".
+- Altas de Modelos: la columna Quién recibe es más ancha.
+
 ## 1.27.0
 - Altas de Modelos: tarjetas de resumen (Registrados, En curso, Atrasados, Sin PDF) arriba de la tabla.
 - Altas de Modelos: la tabla junta nombre y número en una celda, avisa "Sin PDF" junto al modelo y suma las columnas Estatus y Plazo (en rojo si va atrasado).

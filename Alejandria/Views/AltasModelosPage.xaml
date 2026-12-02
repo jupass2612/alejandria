@@ -14,6 +14,7 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
@@ -88,6 +89,48 @@
             </Border>
         </Grid>
 
+        <!-- Búsqueda y filtros -->
+        <Grid Grid.Row="3" Margin="0,16,0,0" ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="180" />
+                <ColumnDefinition Width="220" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <TextBox
+                Grid.Column="0"
+                PlaceholderText="Buscar por modelo, número o número de parte"
+                Text="{x:Bind ViewModel.Busqueda, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                MinHeight="40"
+                CornerRadius="{StaticResource ButtonCornerRadius}"
+                AutomationProperties.Name="Buscar modelo" />
+
+            <ComboBox
+                Grid.Column="1"
+                HorizontalAlignment="Stretch"
+                MinHeight="40"
+                CornerRadius="{StaticResource ButtonCornerRadius}"
+                ItemsSource="{x:Bind ViewModel.OpcionesArea}"
+                SelectedItem="{x:Bind ViewModel.FiltroArea, Mode=TwoWay}"
+                AutomationProperties.Name="Filtrar por área" />
+
+            <ComboBox
+                Grid.Column="2"
+                HorizontalAlignment="Stretch"
+                MinHeight="40"
+                CornerRadius="{StaticResource ButtonCornerRadius}"
+                ItemsSource="{x:Bind ViewModel.OpcionesRecibe}"
+                SelectedItem="{x:Bind ViewModel.FiltroRecibe, Mode=TwoWay}"
+                AutomationProperties.Name="Filtrar por quién recibe" />
+
+            <TextBlock
+                Grid.Column="3"
+                VerticalAlignment="Center"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Text="{x:Bind ViewModel.ResumenFiltro, Mode=OneWay}" />
+        </Grid>
+
         <!-- Tabla -->
         <Border
             Grid.Row="3"
@@ -111,7 +154,7 @@
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" MinWidth="200" />
                         <ColumnDefinition Width="80" />
-                        <ColumnDefinition Width="150" />
+                        <ColumnDefinition Width="180" />
                         <ColumnDefinition Width="100" />
                         <ColumnDefinition Width="140" />
                         <ColumnDefinition Width="110" />
@@ -131,7 +174,7 @@
                 <!-- Filas -->
                 <ListView
                     Grid.Row="1"
-                    ItemsSource="{x:Bind ViewModel.Records}"
+                    ItemsSource="{x:Bind ViewModel.Visibles}"
                     SelectionMode="None"
                     IsItemClickEnabled="False">
                     <ListView.ItemTemplate>
@@ -140,7 +183,7 @@
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" MinWidth="200" />
                                     <ColumnDefinition Width="80" />
-                                    <ColumnDefinition Width="150" />
+                                    <ColumnDefinition Width="180" />
                                     <ColumnDefinition Width="100" />
                                     <ColumnDefinition Width="140" />
                                     <ColumnDefinition Width="110" />
@@ -230,6 +273,18 @@
                         </Style>
                     </ListView.ItemContainerStyle>
                 </ListView>
+
+                <!-- El filtro no deja ver nada -->
+                <StackPanel
+                    Grid.Row="1"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Spacing="8"
+                    Visibility="{x:Bind ViewModel.MostrarSinResultados, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <FontIcon Glyph="&#xE721;" FontSize="28" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock Text="No hay modelos con esos filtros" HorizontalAlignment="Center" FontWeight="SemiBold" />
+                    <TextBlock Text="Cambia la búsqueda o el área para ver más." HorizontalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
 
                 <!-- Cargando / sin altas -->
                 <controls:EmptyState

@@ -12,7 +12,85 @@ public partial class AltasModelosViewModel : ObservableObject
     private readonly AppSettingsService _settings = new();
     private ModelDatabaseService? _database;
 
+    // Todos los registros; Visibles es lo que se pinta con búsqueda y filtros
     public ObservableCollection<ModelRecord> Records { get; } = new();
+    public ObservableCollection<ModelRecord> Visibles { get; } = new();
+
+    public const string TodasLasAreas = "Todas las áreas";
+    public const string TodosLosReceptores = "Todos";
+
+    public IReadOnlyList<string> OpcionesArea { get; } = new[] { TodasLasAreas, "SMT-BE", "SMT", "BE", "TLA" };
+
+    public ObservableCollection<string> OpcionesRecibe { get; } = new() { TodosLosReceptores };
+
+    [ObservableProperty]
+    private string busqueda = string.Empty;
+
+    [ObservableProperty]
+    private string filtroArea = TodasLasAreas;
+
+    [ObservableProperty]
+    private string filtroRecibe = TodosLosReceptores;
+
+    [ObservableProperty]
+    private string resumenFiltro = string.Empty;
+
+    // Hay registros pero el filtro no deja ver ninguno
+    public bool MostrarSinResultados => Records.Count > 0 && Visibles.Count == 0;
+
+    partial void OnBusquedaChanged(string value) => AplicarFiltro();
+    partial void OnFiltroAreaChanged(string value) => AplicarFiltro();
+    partial void OnFiltroRecibeChanged(string value) => AplicarFiltro();
+
+    private void AplicarFiltro()
+    {
+        var texto = (Busqueda ?? string.Empty).Trim();
+        var area = string.IsNullOrEmpty(FiltroArea) ? TodasLasAreas : FiltroArea;
+        var recibe = string.IsNullOrEmpty(FiltroRecibe) ? TodosLosReceptores : FiltroRecibe;
+
+        var filtrados = Records.Where(r =>
+            (area == TodasLasAreas || r.AreasDisponibles.Contains(area))
+            && (recibe == TodosLosReceptores || r.QuienRecibeDocumento == recibe)
+            && (texto.Length == 0
+                || r.NombreModelo.Contains(texto, StringComparison.OrdinalIgnoreCase)
+                || r.NumeroModelo.Contains(texto, StringComparison.OrdinalIgnoreCase)
+                || r.NumeroParteSmt.Contains(texto, StringComparison.OrdinalIgnoreCase)
+                || r.NumeroParteBe.Contains(texto, StringComparison.OrdinalIgnoreCase)
+                || r.NumeroParteTla.Contains(texto, StringComparison.OrdinalIgnoreCase))).ToList();
+
+        Visibles.Clear();
+        foreach (var r in filtrados)
+        {
+            Visibles.Add(r);
+        }
+
+        ResumenFiltro = $"Mostrando {Visibles.Count} de {Records.Count}";
+        OnPropertyChanged(nameof(MostrarSinResultados));
+    }
+
+    // Lista de quién recibe con los nombres que hay en los registros
+    private void ActualizarOpcionesRecibe()
+    {
+        var nombres = Records
+            .Select(r => r.QuienRecibeDocumento)
+            .Where(n => !string.IsNullOrWhiteSpace(n))
+            .Distinct()
+            .OrderBy(n => n)
+            .ToList();
+
+        // El ComboBox suelta la selección al vaciar la lista, se guarda para devolverla
+        var previo = FiltroRecibe;
+
+        OpcionesRecibe.Clear();
+        OpcionesRecibe.Add(TodosLosReceptores);
+        foreach (var n in nombres)
+        {
+            OpcionesRecibe.Add(n);
+        }
+
+        // Si ya no existe vuelve a Todos
+        FiltroRecibe = !string.IsNullOrEmpty(previo) && OpcionesRecibe.Contains(previo) ? previo : TodosLosReceptores;
+    }
 
     [ObservableProperty]
     private bool isLoading;
@@ -41,6 +119,8 @@ public partial class AltasModelosViewModel : ObservableObject
         TotalEnCurso = Records.Count(r => !r.EsHistorico);
         TotalAtrasados = Records.Count(r => r.EstaAtrasado);
         TotalSinPdf = Records.Count(r => !r.EsHistorico && r.SinDocumento);
+        ActualizarOpcionesRecibe();
+        AplicarFiltro();
     }
 
     partial void OnErrorMessageChanged(string? value)
