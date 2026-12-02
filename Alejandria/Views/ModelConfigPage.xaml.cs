@@ -389,6 +389,7 @@ public sealed partial class ModelConfigPage : Page
         var dialog = new ContentDialog
         {
             XamlRoot = XamlRoot,
+            RequestedTheme = DialogThemeHelper.Actual(XamlRoot),
             Title = ViewModel.OpcionesWoPrincipal.Count > 0 || ViewModel.OpcionesWoBe.Count > 0
                 ? "Falta un work order en iMES"
                 : "No se encontró nada en iMES",
@@ -449,6 +450,7 @@ public sealed partial class ModelConfigPage : Page
         var dialog = new ContentDialog
         {
             XamlRoot = XamlRoot,
+            RequestedTheme = DialogThemeHelper.Actual(XamlRoot),
             Title = $"Se encontraron {candidatos.Count} seriales en el PDF adjunto",
             CloseButtonText = "Cancelar"
         };

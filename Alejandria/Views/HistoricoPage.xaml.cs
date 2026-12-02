@@ -38,7 +38,8 @@ public sealed partial class HistoricoPage : Page
 
         var dialog = new VerDetallesDialog(modelo, detalles)
         {
-            XamlRoot = XamlRoot
+            XamlRoot = XamlRoot,
+            RequestedTheme = DialogThemeHelper.Actual(XamlRoot)
         };
 
         await dialog.ShowAsync();
@@ -53,7 +54,8 @@ public sealed partial class HistoricoPage : Page
 
         var dialog = new UpdateModelDialog(original)
         {
-            XamlRoot = XamlRoot
+            XamlRoot = XamlRoot,
+            RequestedTheme = DialogThemeHelper.Actual(XamlRoot)
         };
 
         var result = await dialog.ShowAsync();
@@ -99,6 +101,7 @@ public sealed partial class HistoricoPage : Page
             var errorDialog = new ContentDialog
             {
                 XamlRoot = XamlRoot,
+                RequestedTheme = DialogThemeHelper.Actual(XamlRoot),
                 Title = "No se pudo adjuntar",
                 Content = ViewModel.ErrorMessage ?? "No se pudo guardar el PDF corregido.",
                 CloseButtonText = "Entendido"
@@ -110,6 +113,7 @@ public sealed partial class HistoricoPage : Page
         var confirmacion = new ContentDialog
         {
             XamlRoot = XamlRoot,
+            RequestedTheme = DialogThemeHelper.Actual(XamlRoot),
             Title = "PDF actualizado",
             Content = $"Se guardó el PDF corregido para \"{modelo.NumeroModelo} — {modelo.NombreModelo}\". El Estado del Documento ya se regresó a Correcto.",
             CloseButtonText = "Entendido"
@@ -125,6 +129,7 @@ public sealed partial class HistoricoPage : Page
         var pedirDialog = new ContentDialog
         {
             XamlRoot = XamlRoot,
+            RequestedTheme = DialogThemeHelper.Actual(XamlRoot),
             Title = "Justificación del cambio",
             Content = $"Se creó \"{nuevo.NumeroModelo} — {nuevo.NombreModelo}\". Antes de configurarlo, adjunta el PDF que justifica este cambio de número de parte (por ejemplo, el ECN o la notificación del cambio) — se guarda igual que en Altas de Modelos.",
             PrimaryButtonText = "Adjuntar PDF",
@@ -156,6 +161,7 @@ public sealed partial class HistoricoPage : Page
             var errorDialog = new ContentDialog
             {
                 XamlRoot = XamlRoot,
+                RequestedTheme = DialogThemeHelper.Actual(XamlRoot),
                 Title = "No se pudo adjuntar",
                 Content = "El modelo se creó de todas formas. Puedes intentar adjuntar el PDF de justificación después, desde \"Altas de Modelos\".",
                 CloseButtonText = "Entendido"

@@ -5,23 +5,54 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d"
-    Title="Añadir modelo"
-    PrimaryButtonText="Guardar"
-    CloseButtonText="Cancelar"
-    DefaultButton="Primary"
-    PrimaryButtonClick="ContentDialog_PrimaryButtonClick">
+    CornerRadius="16">
 
     <ContentDialog.Resources>
         <!-- Más ancho que el estándar para las tres columnas -->
         <x:Double x:Key="ContentDialogMaxWidth">720</x:Double>
+        <Thickness x:Key="ContentDialogPadding">32</Thickness>
+
+        <ResourceDictionary.ThemeDictionaries>
+            <ResourceDictionary x:Key="Light">
+                <SolidColorBrush x:Key="ContentDialogBackground" Color="#FFFFFF" />
+                <SolidColorBrush x:Key="ContentDialogBorderBrush" Color="#E2E8F0" />
+                <SolidColorBrush x:Key="DialogSoftBrush" Color="#F8FAFC" />
+            </ResourceDictionary>
+            <ResourceDictionary x:Key="Dark">
+                <SolidColorBrush x:Key="ContentDialogBackground" Color="#1E293B" />
+                <SolidColorBrush x:Key="ContentDialogBorderBrush" Color="#334155" />
+                <SolidColorBrush x:Key="DialogSoftBrush" Color="#1F2937" />
+            </ResourceDictionary>
+        </ResourceDictionary.ThemeDictionaries>
     </ContentDialog.Resources>
 
-    <StackPanel Spacing="20" MinWidth="620">
-        <TextBlock
-            Text="Registra la solicitud y el número de parte de cada área."
-            Style="{ThemeResource CaptionTextBlockStyle}"
-            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-            Margin="0,-8,0,0" />
+    <StackPanel Spacing="24" MinWidth="620">
+        <!-- Encabezado -->
+        <Grid ColumnSpacing="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Spacing="4">
+                <TextBlock x:Name="TituloText" Text="Añadir modelo" FontSize="20" FontWeight="SemiBold" />
+                <TextBlock
+                    Text="Registra la solicitud y el número de parte de cada área."
+                    Style="{ThemeResource CaptionTextBlockStyle}"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            </StackPanel>
+            <Button
+                Grid.Column="1"
+                VerticalAlignment="Top"
+                Background="Transparent"
+                BorderThickness="0"
+                Padding="8"
+                CornerRadius="8"
+                AutomationProperties.Name="Cerrar"
+                ToolTipService.ToolTip="Cerrar"
+                Click="CerrarButton_Click">
+                <FontIcon Glyph="&#xE711;" FontSize="14" />
+            </Button>
+        </Grid>
 
         <InfoBar
             x:Name="DuplicadoInfoBar"
@@ -44,7 +75,7 @@
         <Border
             Padding="16"
             CornerRadius="12"
-            Background="{ThemeResource AppBackgroundBrush}"
+            Background="{ThemeResource DialogSoftBrush}"
             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
             BorderThickness="1">
             <StackPanel Spacing="12">
@@ -171,19 +202,48 @@
             <TextBox Grid.Column="2" x:Name="QuienMandaBox" Header="Quién mandó el documento" PlaceholderText="Nombre de quien envía" MinHeight="40" CornerRadius="8" VerticalAlignment="Top" />
         </Grid>
 
-        <!-- Qué falta para guardar -->
-        <TextBlock
-            x:Name="FaltantesText"
-            FontSize="12"
-            FontWeight="SemiBold"
-            Foreground="{ThemeResource AppWarningBrush}"
-            TextWrapping="Wrap" />
-        <TextBlock
-            x:Name="ListoText"
-            Text="Todo listo para guardar"
-            FontSize="12"
-            FontWeight="SemiBold"
-            Foreground="{ThemeResource AppSuccessBrush}"
-            Visibility="Collapsed" />
+        <!-- Pie: qué falta y botones -->
+        <Grid ColumnSpacing="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <Grid VerticalAlignment="Center">
+                <TextBlock
+                    x:Name="FaltantesText"
+                    FontSize="12"
+                    FontWeight="SemiBold"
+                    Foreground="{ThemeResource AppWarningBrush}"
+                    TextWrapping="Wrap" />
+                <TextBlock
+                    x:Name="ListoText"
+                    Text="Todo listo para guardar"
+                    FontSize="12"
+                    FontWeight="SemiBold"
+                    Foreground="{ThemeResource AppSuccessBrush}"
+                    Visibility="Collapsed" />
+            </Grid>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12">
+                <Button
+                    Content="Cancelar"
+                    Padding="20,8"
+                    MinHeight="40"
+                    CornerRadius="8"
+                    FontWeight="SemiBold"
+                    Click="CerrarButton_Click" />
+                <Button
+                    x:Name="GuardarButton"
+                    Content="Guardar"
+                    Style="{StaticResource AccentButtonStyle}"
+                    Padding="24,8"
+                    MinHeight="40"
+                    CornerRadius="8"
+                    FontWeight="SemiBold"
+                    IsEnabled="False"
+                    Click="GuardarButton_Click" />
+            </StackPanel>
+        </Grid>
     </StackPanel>
 </ContentDialog>

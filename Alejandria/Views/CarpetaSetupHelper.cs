@@ -22,6 +22,7 @@ public static class CarpetaSetupHelper
             var confirmar = new ContentDialog
             {
                 XamlRoot = xamlRoot,
+                RequestedTheme = DialogThemeHelper.Actual(xamlRoot),
                 Title = "¿Es la carpeta Setup?",
                 Content = $"{carpeta}\n\nNo tiene carpetas de producto con 01_New Model adentro. Debe ser Querétaro\\Models\\Setup del SharePoint de MIS Team, sincronizada con OneDrive.",
                 PrimaryButtonText = "Usarla así",
@@ -52,6 +53,7 @@ public static class CarpetaSetupHelper
         var aviso = new ContentDialog
         {
             XamlRoot = xamlRoot,
+            RequestedTheme = DialogThemeHelper.Actual(xamlRoot),
             Title = "Elige tu carpeta Setup",
             Content = "Los PDFs se guardan en el SharePoint de MIS Team (Querétaro\\Models\\Setup). Elige la carpeta donde lo tienes sincronizado en esta PC.\n\nSi todavía no lo sincronizas, ábrelo en SharePoint, dale Sincronizar o Agregar acceso directo a OneDrive, y luego elige la carpeta.",
             PrimaryButtonText = "Elegir carpeta",

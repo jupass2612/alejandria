@@ -38,8 +38,8 @@ public sealed partial class AddModelDialog : ContentDialog
         if (existing is not null)
         {
             _editingId = existing.Id;
-            Title = "Editar modelo";
-            PrimaryButtonText = "Guardar cambios";
+            TituloText.Text = "Editar modelo";
+            GuardarButton.Content = "Guardar cambios";
 
             NombreModeloBox.Text = existing.NombreModelo;
             NumeroParteSmtBox.Text = existing.NumeroParteSmt;
@@ -154,7 +154,10 @@ public sealed partial class AddModelDialog : ContentDialog
 
     private int? _duplicadoAvisadoParaId;
 
-    private void ContentDialog_PrimaryButtonClick(ContentDialog sender, ContentDialogButtonClickEventArgs args)
+    private void CerrarButton_Click(object sender, RoutedEventArgs e) => Hide();
+
+    // Guardar: valida, avisa si el número ya existe y cierra con el resultado
+    private void GuardarButton_Click(object sender, RoutedEventArgs e)
     {
         var nombre = NombreModeloBox.Text?.Trim() ?? string.Empty;
         var parteSmt = NumeroParteSmtBox.Text?.Trim() ?? string.Empty;
@@ -169,7 +172,6 @@ public sealed partial class AddModelDialog : ContentDialog
 
         if (!Validar(mostrarErrores: true))
         {
-            args.Cancel = true;
             return;
         }
 
@@ -180,7 +182,6 @@ public sealed partial class AddModelDialog : ContentDialog
             DuplicadoInfoBar.Message = $"\"{duplicado.NumeroModelo} — {duplicado.NombreModelo}\" ya tiene capturado uno de estos números de parte. Dale clic a \"Guardar\" otra vez para guardarlo de todos modos.";
             DuplicadoInfoBar.IsOpen = true;
             _duplicadoAvisadoParaId = duplicado.Id;
-            args.Cancel = true;
             return;
         }
 
@@ -196,6 +197,8 @@ public sealed partial class AddModelDialog : ContentDialog
             FechaSolicitud = (FechaSolicitudPicker.Date ?? DateTimeOffset.Now).Date,
             QuienMandoDocumento = QuienMandaBox.Text?.Trim() ?? string.Empty
         };
+
+        Hide();
     }
 
     // Si algún número de parte ya es de otro registro
@@ -279,7 +282,7 @@ public sealed partial class AddModelDialog : ContentDialog
         FaltantesText.Visibility = valido ? Visibility.Collapsed : Visibility.Visible;
         ListoText.Visibility = valido ? Visibility.Visible : Visibility.Collapsed;
 
-        IsPrimaryButtonEnabled = valido;
+        GuardarButton.IsEnabled = valido;
         return valido;
     }
 

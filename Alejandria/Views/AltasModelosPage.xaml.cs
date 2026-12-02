@@ -62,13 +62,13 @@ public sealed partial class AltasModelosPage : Page
 
         var dialog = new AddModelDialog(ViewModel.Records.ToList())
         {
-            XamlRoot = XamlRoot
+            XamlRoot = XamlRoot,
+            RequestedTheme = DialogThemeHelper.Actual(XamlRoot)
         };
 
-        ContentDialogResult result;
         try
         {
-            result = await dialog.ShowAsync();
+            await dialog.ShowAsync();
         }
         catch (Exception)
         {
@@ -76,7 +76,7 @@ public sealed partial class AltasModelosPage : Page
             return;
         }
 
-        if (result == ContentDialogResult.Primary && dialog.Result is { } newRecord)
+        if (dialog.Result is { } newRecord)
         {
             await ViewModel.AddModelAsync(newRecord);
             if (!ViewModel.HasError)
@@ -95,11 +95,12 @@ public sealed partial class AltasModelosPage : Page
 
         var dialog = new AddModelDialog(existing, ViewModel.Records.ToList())
         {
-            XamlRoot = XamlRoot
+            XamlRoot = XamlRoot,
+            RequestedTheme = DialogThemeHelper.Actual(XamlRoot)
         };
 
-        var result = await dialog.ShowAsync();
-        if (result == ContentDialogResult.Primary && dialog.Result is { } updatedRecord)
+        await dialog.ShowAsync();
+        if (dialog.Result is { } updatedRecord)
         {
             await ViewModel.UpdateModelAsync(updatedRecord);
             if (!ViewModel.HasError)
@@ -166,6 +167,7 @@ public sealed partial class AltasModelosPage : Page
         var confirmDialog = new ContentDialog
         {
             XamlRoot = XamlRoot,
+            RequestedTheme = DialogThemeHelper.Actual(XamlRoot),
             Title = "¿Ya se corrigió el documento?",
             Content = $"Este modelo tenía el Estado del Documento en \"Pendiente a correcciones\" ({string.Join(", ", areasPendientes)}). ¿El PDF que acabas de adjuntar ya es la versión corregida?",
             PrimaryButtonText = "Sí, marcar como Correcto",

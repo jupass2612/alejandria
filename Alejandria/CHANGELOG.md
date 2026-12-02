@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 1.32.1
+- Corregido: los diálogos salían en tema oscuro aunque la app estuviera en claro (o al revés). Ahora toman el tema de la app.
+- Añadir/Editar modelo: ya no usa los botones del sistema; lleva su propio encabezado con X, esquinas de 16 px, botones Cancelar y Guardar a la derecha y el aviso de lo que falta a la izquierda, como la propuesta.
+
 ## 1.32.0
 - Añadir y Editar modelo rediseñado como la propuesta: números de parte juntos en una tarjeta de tres columnas (SMT, BE, TLA) con interruptor "Igual que SMT", vista previa de las áreas donde se va a registrar (SMT y BE juntos salen como SMT-BE), quién recibe, fecha y quién mandó en una sola fila, y aviso de lo que falta para guardar.
 - La fecha de solicitud ahora es un campo con calendario (dd/mm/aaaa).

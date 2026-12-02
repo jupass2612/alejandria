@@ -134,6 +134,7 @@ public sealed partial class MainWindow : Window
             var dialog = new ContentDialog
             {
                 XamlRoot = Content.XamlRoot,
+                RequestedTheme = DialogThemeHelper.Actual(Content.XamlRoot),
                 Title = $"Alejandría se actualizó a la versión {versionActual}",
                 CloseButtonText = "Entendido",
                 DefaultButton = ContentDialogButton.Close,
