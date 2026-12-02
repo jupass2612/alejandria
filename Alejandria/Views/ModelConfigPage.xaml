@@ -447,22 +447,39 @@
                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                         TextWrapping="Wrap" />
 
-                    <!-- Serial, plantilla y MODELID en una fila -->
+                    <!-- Serial a todo el ancho (hay seriales largos) -->
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Serial de ejemplo" Style="{ThemeResource BodyStrongTextBlockStyle}" />
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox
+                                x:Name="SerialPruebaBox"
+                                Grid.Column="0"
+                                FontFamily="Consolas"
+                                TextWrapping="Wrap"
+                                AcceptsReturn="False"
+                                MinHeight="44"
+                                MaxHeight="96"
+                                PlaceholderText="Serial de ejemplo"
+                                Text="{x:Bind ViewModel.SerialPrueba, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                            <Button
+                                Grid.Column="1"
+                                VerticalAlignment="Top"
+                                Content="Extraer del PDF"
+                                Click="ExtraerSerialDelPdfButton_Click"
+                                ToolTipService.ToolTip="Saca el serial del &quot;Laser Serial Number real example&quot; del PDF adjunto" />
+                        </Grid>
+                    </StackPanel>
+
                     <Grid ColumnSpacing="16">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="1.4*" />
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0" Spacing="6">
-                            <TextBlock Text="Serial de ejemplo" Style="{ThemeResource BodyStrongTextBlockStyle}" />
-                            <TextBox
-                                x:Name="SerialPruebaBox"
-                                FontFamily="Consolas"
-                                PlaceholderText="Serial de ejemplo"
-                                Text="{x:Bind ViewModel.SerialPrueba, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                        </StackPanel>
-                        <StackPanel Grid.Column="1" Spacing="6">
                             <TextBlock Text="Plantilla" Style="{ThemeResource BodyStrongTextBlockStyle}" />
                             <ComboBox
                                 x:Name="PlantillaSpecsCombo"
@@ -472,7 +489,7 @@
                                 HorizontalAlignment="Stretch"
                                 SelectionChanged="PlantillaSpecsCombo_SelectionChanged" />
                         </StackPanel>
-                        <StackPanel Grid.Column="2" Spacing="6">
+                        <StackPanel Grid.Column="1" Spacing="6">
                             <TextBlock Text="MODELID (del Paso 2)" Style="{ThemeResource BodyStrongTextBlockStyle}" />
                             <TextBox
                                 FontFamily="Consolas"
@@ -481,11 +498,6 @@
                                 TextChanged="ModelIdBox_TextChanged" />
                         </StackPanel>
                     </Grid>
-
-                    <Button
-                        Content="Extraer del PDF"
-                        Click="ExtraerSerialDelPdfButton_Click"
-                        ToolTipService.ToolTip="Saca el serial del &quot;Laser Serial Number real example&quot; del PDF adjunto" />
 
                     <InfoBar
                         Severity="Informational"
