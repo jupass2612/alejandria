@@ -125,6 +125,18 @@ public class ModelRecord
     // Lo ponen los ViewModels para saber si ya está en Histórico
     public bool EsHistorico { get; set; }
 
+    // Datos de la tabla, se llenan al cargar
+    public string EstatusGeneral { get; set; } = "Pendiente";
+    public int DiasRetraso { get; set; }
+    public bool EstaAtrasado => !EsHistorico && DiasRetraso > 0;
+    public bool EnPlazo => !EstaAtrasado;
+    public bool SinDocumento => !TieneDocumentoAdjunto;
+    public string PlazoTexto => EsHistorico
+        ? "Entregado"
+        : DiasRetraso > 0
+            ? $"{DiasRetraso} día{(DiasRetraso == 1 ? string.Empty : "s")} de retraso"
+            : "En plazo";
+
     public bool PuedeEditar => !EsHistorico;
 
     // En Histórico solo si ya tiene PDF (verlo no es editar)

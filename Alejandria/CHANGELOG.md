@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 1.27.0
+- Altas de Modelos: tarjetas de resumen (Registrados, En curso, Atrasados, Sin PDF) arriba de la tabla.
+- Altas de Modelos: la tabla junta nombre y número en una celda, avisa "Sin PDF" junto al modelo y suma las columnas Estatus y Plazo (en rojo si va atrasado).
+
 ## 1.26.0
 - Ver detalles (Histórico) ahora enseña los Work Orders activos en iMES de todos los números de parte del modelo (SMT, BE y TLA), con línea, ruta, estatus y fecha.
 

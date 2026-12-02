@@ -22,6 +22,27 @@ public partial class AltasModelosViewModel : ObservableObject
 
     public bool HasError => !string.IsNullOrEmpty(ErrorMessage);
 
+    // Tarjetas de resumen
+    [ObservableProperty]
+    private int totalRegistrados;
+
+    [ObservableProperty]
+    private int totalEnCurso;
+
+    [ObservableProperty]
+    private int totalAtrasados;
+
+    [ObservableProperty]
+    private int totalSinPdf;
+
+    private void ActualizarResumen()
+    {
+        TotalRegistrados = Records.Count;
+        TotalEnCurso = Records.Count(r => !r.EsHistorico);
+        TotalAtrasados = Records.Count(r => r.EstaAtrasado);
+        TotalSinPdf = Records.Count(r => !r.EsHistorico && r.SinDocumento);
+    }
+
     partial void OnErrorMessageChanged(string? value)
     {
         OnPropertyChanged(nameof(HasError));
@@ -83,9 +104,13 @@ public partial class AltasModelosViewModel : ObservableObject
             detalles.TryGetValue(modelo.Id, out var detallesDelModelo);
             var resumen = ConfigStatusHelper.ComputeResumenModelo(modelo, detallesDelModelo);
             modelo.EsHistorico = resumen.EstatusGeneral == ConfigStatusHelper.Terminado;
+            modelo.EstatusGeneral = resumen.EstatusGeneral;
+            modelo.DiasRetraso = resumen.DiasRetraso;
 
             Records.Add(modelo);
         }
+
+        ActualizarResumen();
     }
 
     public async Task<bool> AddModelAsync(ModelRecord record)
@@ -100,6 +125,7 @@ public partial class AltasModelosViewModel : ObservableObject
         {
             record.Id = await _database.InsertAsync(record);
             Records.Insert(0, record);
+            ActualizarResumen();
             return true;
         }
         catch (Exception ex)
