@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 1.37.0
+- Menú lateral como la propuesta: logo con subtítulo arriba, usuario y versión abajo, opción activa con fondo azul suave y menú siempre visible.
+- Los estatus ahora son píldoras suaves con punto de color en toda la app.
+- Configurar modelo: serial, plantilla y MODELID en una sola fila; "Probar serial" con botón a todo el ancho y valores a la derecha.
+
 ## 1.36.1
 - Corrige la compilación: ModeloResumenItem vuelve a existir en su propio archivo.
 

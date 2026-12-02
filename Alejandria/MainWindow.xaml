@@ -96,12 +96,55 @@
             Grid.Row="1"
             IsBackButtonVisible="Collapsed"
             IsSettingsVisible="False"
-            OpenPaneLength="220"
-            CompactModeThresholdWidth="640"
-            ExpandedModeThresholdWidth="1007"
+            IsPaneToggleButtonVisible="False"
+            PaneDisplayMode="Left"
+            OpenPaneLength="248"
             MenuItemsSource="{x:Bind ViewModel.NavItems}"
             SelectionChanged="RootNavigationView_SelectionChanged"
             Background="Transparent">
+
+            <NavigationView.Resources>
+                <ResourceDictionary>
+                    <ResourceDictionary.ThemeDictionaries>
+                        <ResourceDictionary x:Key="Light">
+                            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelected" Color="#EFF6FF" />
+                            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPointerOver" Color="#DBEAFE" />
+                            <SolidColorBrush x:Key="NavigationViewItemForegroundSelected" Color="#1D4ED8" />
+                            <SolidColorBrush x:Key="NavigationViewItemForegroundSelectedPointerOver" Color="#1D4ED8" />
+                        </ResourceDictionary>
+                        <ResourceDictionary x:Key="Dark">
+                            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelected" Color="#1E3A8A" />
+                            <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPointerOver" Color="#1E40AF" />
+                            <SolidColorBrush x:Key="NavigationViewItemForegroundSelected" Color="#BFDBFE" />
+                            <SolidColorBrush x:Key="NavigationViewItemForegroundSelectedPointerOver" Color="#BFDBFE" />
+                        </ResourceDictionary>
+                    </ResourceDictionary.ThemeDictionaries>
+                </ResourceDictionary>
+            </NavigationView.Resources>
+
+            <NavigationView.PaneHeader>
+                <StackPanel Orientation="Horizontal" Spacing="12" Margin="4,8,0,16">
+                    <Border Width="36" Height="36" CornerRadius="8" Background="{ThemeResource AppAccentBrush}">
+                        <FontIcon Glyph="&#xE80F;" FontSize="18" Foreground="White" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{x:Bind ViewModel.AppTitle}" FontSize="16" FontWeight="Bold" />
+                        <TextBlock Text="Altas de modelos" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    </StackPanel>
+                </StackPanel>
+            </NavigationView.PaneHeader>
+
+            <NavigationView.PaneFooter>
+                <StackPanel Orientation="Horizontal" Spacing="12" Margin="12,12,12,16">
+                    <Border Width="36" Height="36" CornerRadius="18" Background="{ThemeResource AppAccentBrush}">
+                        <TextBlock x:Name="UserInitialsText" Foreground="White" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock x:Name="UserNameText" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="160" />
+                        <TextBlock x:Name="AppVersionText" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    </StackPanel>
+                </StackPanel>
+            </NavigationView.PaneFooter>
 
             <NavigationView.MenuItemTemplate>
                 <DataTemplate x:DataType="models:NavItem">

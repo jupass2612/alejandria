@@ -27,6 +27,12 @@ public sealed partial class MainWindow : Window
     {
         InitializeComponent();
 
+        // Usuario y versión al pie del menú
+        var usuario = Environment.UserName;
+        UserNameText.Text = usuario;
+        UserInitialsText.Text = usuario.Length >= 2 ? usuario[..2].ToUpperInvariant() : usuario.ToUpperInvariant();
+        AppVersionText.Text = $"Versión {ChangelogService.VersionActualTexto}";
+
         Title = ViewModel.AppTitle;
 
         ExtendsContentIntoTitleBar = true;
