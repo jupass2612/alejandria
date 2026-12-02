@@ -133,7 +133,7 @@
 
         <!-- Tabla -->
         <Border
-            Grid.Row="3"
+            Grid.Row="4"
             Margin="0,16,0,0"
             Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
@@ -152,13 +152,13 @@
                     ColumnSpacing="12"
                     Background="{ThemeResource CardStrokeColorDefaultBrush}">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" MinWidth="200" />
+                        <ColumnDefinition Width="*" MinWidth="170" />
                         <ColumnDefinition Width="80" />
-                        <ColumnDefinition Width="180" />
+                        <ColumnDefinition Width="170" />
                         <ColumnDefinition Width="100" />
-                        <ColumnDefinition Width="140" />
+                        <ColumnDefinition Width="130" />
                         <ColumnDefinition Width="110" />
-                        <ColumnDefinition Width="150" />
+                        <ColumnDefinition Width="140" />
                         <ColumnDefinition Width="90" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Grid.Column="0" Text="Modelo" Style="{ThemeResource BodyStrongTextBlockStyle}" />
@@ -181,13 +181,13 @@
                         <DataTemplate x:DataType="models:ModelRecord">
                             <Grid Padding="20,12" ColumnSpacing="12">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" MinWidth="200" />
+                                    <ColumnDefinition Width="*" MinWidth="170" />
                                     <ColumnDefinition Width="80" />
-                                    <ColumnDefinition Width="180" />
+                                    <ColumnDefinition Width="170" />
                                     <ColumnDefinition Width="100" />
-                                    <ColumnDefinition Width="140" />
+                                    <ColumnDefinition Width="130" />
                                     <ColumnDefinition Width="110" />
-                                    <ColumnDefinition Width="150" />
+                                    <ColumnDefinition Width="140" />
                                     <ColumnDefinition Width="90" />
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
