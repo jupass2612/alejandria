@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 1.32.0
+- Añadir y Editar modelo rediseñado como la propuesta: números de parte juntos en una tarjeta de tres columnas (SMT, BE, TLA) con interruptor "Igual que SMT", vista previa de las áreas donde se va a registrar (SMT y BE juntos salen como SMT-BE), quién recibe, fecha y quién mandó en una sola fila, y aviso de lo que falta para guardar.
+- La fecha de solicitud ahora es un campo con calendario (dd/mm/aaaa).
+
 ## 1.31.0
 - Altas de Modelos rehecha como la propuesta: tres tarjetas con ícono (Modelos registrados, Por vencer a 2 días o menos, Fuera de plazo), búsqueda junto al botón Añadir modelo y pestañas de área con conteo (Todos, SMT-BE, SMT, BE, TLA).
 - Altas de Modelos: las áreas salen como etiquetas, el estatus como píldora con punto, "PDF adjunto" / "Sin PDF" junto al número y un botón Configurar en cada fila. "Quién mandó" pasó al tooltip de la fecha de solicitud.

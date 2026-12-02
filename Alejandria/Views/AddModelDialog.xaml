@@ -11,7 +11,18 @@
     DefaultButton="Primary"
     PrimaryButtonClick="ContentDialog_PrimaryButtonClick">
 
-    <StackPanel Spacing="12" MinWidth="380" MaxWidth="440">
+    <ContentDialog.Resources>
+        <!-- Más ancho que el estándar para las tres columnas -->
+        <x:Double x:Key="ContentDialogMaxWidth">720</x:Double>
+    </ContentDialog.Resources>
+
+    <StackPanel Spacing="20" MinWidth="620">
+        <TextBlock
+            Text="Registra la solicitud y el número de parte de cada área."
+            Style="{ThemeResource CaptionTextBlockStyle}"
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+            Margin="0,-8,0,0" />
+
         <InfoBar
             x:Name="DuplicadoInfoBar"
             Severity="Warning"
@@ -19,60 +30,160 @@
             IsOpen="False"
             IsClosable="False" />
 
-        <TextBox x:Name="NombreModeloBox" Header="Nombre de modelo *" PlaceholderText="Ej. Charport Controller" TextChanged="CampoTexto_Changed" />
-        <TextBlock
-            x:Name="NombreErrorText"
-            Style="{ThemeResource CaptionTextBlockStyle}"
-            Foreground="{ThemeResource AppDangerBrush}"
-            Margin="0,-6,0,0"
-            TextWrapping="Wrap"
-            Visibility="Collapsed" />
-
-        <StackPanel Spacing="8">
+        <StackPanel Spacing="6">
+            <TextBox x:Name="NombreModeloBox" Header="Nombre de modelo *" PlaceholderText="Ej. Chargeport Controller" MinHeight="40" CornerRadius="8" TextChanged="CampoTexto_Changed" />
             <TextBlock
-                Text="Número de parte por área * (al menos uno; deja vacío el que no aplique)"
-                Style="{ThemeResource CaptionTextBlockStyle}"
-                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-            <TextBox x:Name="NumeroParteSmtBox" Header="SMT" TextChanged="CampoTexto_Changed" />
-            <StackPanel Spacing="4">
-                <TextBox x:Name="NumeroParteBeBox" Header="BE" TextChanged="CampoTexto_Changed" />
-                <CheckBox
-                    x:Name="BeMismoQueSmtCheck"
-                    Content="Es el mismo número que SMT"
-                    Checked="BeMismoQueSmtCheck_Checked"
-                    Unchecked="BeMismoQueSmtCheck_Unchecked" />
-            </StackPanel>
-            <StackPanel Spacing="4">
-                <TextBox x:Name="NumeroParteTlaBox" Header="TLA" TextChanged="CampoTexto_Changed" />
-                <CheckBox
-                    x:Name="TlaMismoQueSmtCheck"
-                    Content="Es el mismo número que SMT"
-                    Checked="TlaMismoQueSmtCheck_Checked"
-                    Unchecked="TlaMismoQueSmtCheck_Unchecked" />
-            </StackPanel>
-            <TextBlock
-                x:Name="NumeroParteErrorText"
+                x:Name="NombreErrorText"
                 Style="{ThemeResource CaptionTextBlockStyle}"
                 Foreground="{ThemeResource AppDangerBrush}"
-                Margin="0,-6,0,0"
                 TextWrapping="Wrap"
                 Visibility="Collapsed" />
         </StackPanel>
 
-        <ComboBox
-            x:Name="QuienRecibeBox"
-            Header="Quién recibe el documento *"
-            PlaceholderText="Selecciona una persona"
-            HorizontalAlignment="Stretch"
-            SelectionChanged="QuienRecibe_SelectionChanged" />
+        <!-- Números de parte por área -->
+        <Border
+            Padding="16"
+            CornerRadius="12"
+            Background="{ThemeResource AppBackgroundBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1">
+            <StackPanel Spacing="12">
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Número de parte por área *" FontWeight="SemiBold" />
+                    <TextBlock
+                        Grid.Column="1"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        Text="Al menos uno; deja vacío el que no aplique"
+                        Style="{ThemeResource CaptionTextBlockStyle}"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                </Grid>
+
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBox Grid.Column="0" x:Name="NumeroParteSmtBox" Header="SMT" PlaceholderText="18010656-04" MinHeight="40" CornerRadius="8" VerticalAlignment="Top" TextChanged="CampoTexto_Changed" />
+
+                    <StackPanel Grid.Column="1" Spacing="4">
+                        <TextBox x:Name="NumeroParteBeBox" Header="BE" PlaceholderText="18010656-04" MinHeight="40" CornerRadius="8" TextChanged="CampoTexto_Changed" />
+                        <ToggleSwitch
+                            x:Name="BeMismoQueSmtCheck"
+                            OnContent="Igual que SMT"
+                            OffContent="Igual que SMT"
+                            FontSize="12"
+                            MinWidth="0"
+                            Toggled="BeMismoQueSmt_Toggled" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2" Spacing="4">
+                        <TextBox x:Name="NumeroParteTlaBox" Header="TLA" PlaceholderText="18010656-05" MinHeight="40" CornerRadius="8" TextChanged="CampoTexto_Changed" />
+                        <ToggleSwitch
+                            x:Name="TlaMismoQueSmtCheck"
+                            OnContent="Igual que SMT"
+                            OffContent="Igual que SMT"
+                            FontSize="12"
+                            MinWidth="0"
+                            Toggled="TlaMismoQueSmt_Toggled" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- Dónde se va a registrar -->
+                <StackPanel Orientation="Horizontal" Spacing="8" MinHeight="24">
+                    <TextBlock
+                        Text="Se registrará en:"
+                        VerticalAlignment="Center"
+                        Style="{ThemeResource CaptionTextBlockStyle}"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <ItemsControl ItemsSource="{x:Bind AreasPreview}" VerticalAlignment="Center">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" Spacing="6" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <Border Height="24" Padding="10,0" CornerRadius="6" Background="{ThemeResource SubtleFillColorSecondaryBrush}">
+                                    <TextBlock Text="{x:Bind}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock
+                        x:Name="AreasPreviewVacioText"
+                        Text="Escribe al menos un número de parte"
+                        VerticalAlignment="Center"
+                        Style="{ThemeResource CaptionTextBlockStyle}"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
+
+                <TextBlock
+                    x:Name="NumeroParteErrorText"
+                    Style="{ThemeResource CaptionTextBlockStyle}"
+                    Foreground="{ThemeResource AppDangerBrush}"
+                    TextWrapping="Wrap"
+                    Visibility="Collapsed" />
+            </StackPanel>
+        </Border>
+
+        <!-- Solicitud -->
+        <Grid ColumnSpacing="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0" Spacing="6">
+                <ComboBox
+                    x:Name="QuienRecibeBox"
+                    Header="Quién recibe el documento *"
+                    PlaceholderText="Selecciona una persona"
+                    MinHeight="40"
+                    CornerRadius="8"
+                    HorizontalAlignment="Stretch"
+                    SelectionChanged="QuienRecibe_SelectionChanged" />
+                <TextBlock
+                    x:Name="QuienRecibeErrorText"
+                    Style="{ThemeResource CaptionTextBlockStyle}"
+                    Foreground="{ThemeResource AppDangerBrush}"
+                    TextWrapping="Wrap"
+                    Visibility="Collapsed" />
+            </StackPanel>
+
+            <CalendarDatePicker
+                Grid.Column="1"
+                x:Name="FechaSolicitudPicker"
+                Header="Fecha de solicitud"
+                DateFormat="{}{day.integer(2)}/{month.integer(2)}/{year.full}"
+                MinHeight="40"
+                CornerRadius="8"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Top" />
+
+            <TextBox Grid.Column="2" x:Name="QuienMandaBox" Header="Quién mandó el documento" PlaceholderText="Nombre de quien envía" MinHeight="40" CornerRadius="8" VerticalAlignment="Top" />
+        </Grid>
+
+        <!-- Qué falta para guardar -->
         <TextBlock
-            x:Name="QuienRecibeErrorText"
-            Style="{ThemeResource CaptionTextBlockStyle}"
-            Foreground="{ThemeResource AppDangerBrush}"
-            Margin="0,-6,0,0"
-            TextWrapping="Wrap"
+            x:Name="FaltantesText"
+            FontSize="12"
+            FontWeight="SemiBold"
+            Foreground="{ThemeResource AppWarningBrush}"
+            TextWrapping="Wrap" />
+        <TextBlock
+            x:Name="ListoText"
+            Text="Todo listo para guardar"
+            FontSize="12"
+            FontWeight="SemiBold"
+            Foreground="{ThemeResource AppSuccessBrush}"
             Visibility="Collapsed" />
-        <DatePicker x:Name="FechaSolicitudPicker" Header="Fecha de solicitud" />
-        <TextBox x:Name="QuienMandaBox" Header="Quién mandó el documento" PlaceholderText="Nombre de quien envía" />
     </StackPanel>
 </ContentDialog>
