@@ -37,6 +37,22 @@ public sealed partial class ModelConfigPage : Page
         _autoguardadoTimer.Start();
     }
 
+    // Guarda ya lo que está pendiente, para no perderlo al cambiar de área o salir
+    private async Task GuardarPendienteAsync()
+    {
+        if (!_autoguardadoTimer.IsEnabled)
+        {
+            return;
+        }
+
+        _autoguardadoTimer.Stop();
+        var ok = await ViewModel.SaveAsync();
+        if (ok)
+        {
+            AutoguardadoText.Visibility = Visibility.Visible;
+        }
+    }
+
     private async void AutoguardadoTimer_Tick(object? sender, object e)
     {
         _autoguardadoTimer.Stop();
@@ -130,6 +146,10 @@ public sealed partial class ModelConfigPage : Page
 
         ConstruirAreaPills();
         _avanceTimer.Stop();
+
+        // Lo capturado en el área anterior se guarda antes de cargar la nueva
+        await GuardarPendienteAsync();
+
         await ViewModel.CargarAreaAsync(area);
         PopulateFieldsFromDetalle();
         await BuscarEnImesAutomaticoSiAplicaAsync();
@@ -231,6 +251,19 @@ public sealed partial class ModelConfigPage : Page
         }
 
         var value = combo.SelectedItem as string ?? string.Empty;
+
+        // Con choque en la prueba del serial, el Paso 3 no se puede cerrar
+        if (!_isPopulatingFields
+            && combo.Name == nameof(SerialSpecsCombo)
+            && value == ConfigStatusHelper.Terminado
+            && ViewModel.HayChoqueSerial)
+        {
+            _isPopulatingFields = true;
+            combo.SelectedItem = NullIfEmpty(ViewModel.Detalle.ImesModelsSerialNumberSpecs);
+            _isPopulatingFields = false;
+            ToastService.Mostrar("El serial cae en otro modelo (choque). Corrige las especificaciones antes de marcar el Paso 3 como terminado.", ToastService.Tipo.Error);
+            return;
+        }
 
         switch (combo.Name)
         {
@@ -394,8 +427,10 @@ public sealed partial class ModelConfigPage : Page
     protected override void OnNavigatedFrom(NavigationEventArgs e)
     {
         base.OnNavigatedFrom(e);
-        _autoguardadoTimer.Stop();
         _avanceTimer.Stop();
+
+        // Si quedaba un guardado pendiente se hace antes de soltar la página
+        _ = GuardarPendienteAsync();
     }
 
     private async void CopiarConfiguracionButton_Click(object sender, RoutedEventArgs e)
@@ -462,9 +497,12 @@ public sealed partial class ModelConfigPage : Page
         await ViewModel.ProbarSerialAsync();
 
         // Severity no se enlaza desde un bool, se pone aquí
-        ResultadoSerialInfoBar.Severity = ViewModel.ResultadoSerialEncontrado
-            ? InfoBarSeverity.Success
-            : InfoBarSeverity.Warning;
+        ResultadoSerialInfoBar.Severity = ViewModel.ResultadoSerialTipo switch
+        {
+            ModelConfigViewModel.ResultadoSerial.Correcto => InfoBarSeverity.Success,
+            ModelConfigViewModel.ResultadoSerial.Choque => InfoBarSeverity.Error,
+            _ => InfoBarSeverity.Warning
+        };
     }
 
     // Solo llena el serial del PDF, no lo prueba

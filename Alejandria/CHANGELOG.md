@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 1.39.1
+- Probar serial ahora compara el modelo que regresa iMES contra el MODELID del Paso 2. Si el serial cae en otro modelo sale en rojo como "Choque" con el ID que lo atrapa, y el Paso 3 no se deja marcar como Terminado. Si falta el MODELID avisa que no se puede confirmar. El resultado se borra si cambias el serial o el MODELID.
+- Se guarda lo pendiente antes de cambiar de área y al salir de Configurar modelo, para no perder lo capturado en los últimos 2 segundos.
+- El respaldo diario usa la API de respaldo de SQLite, revisa la copia con integrity_check y la descarta (con aviso en el registro) si no pasa.
+
 ## 1.39.0
 - Ajustes como la propuesta: página a todo el ancho con secciones (Apariencia, Comportamiento, Actualizaciones, Documentos y Diagnóstico), cada ajuste con su control alineado a la derecha, y la ruta de Documentos en Setup en su propia caja con los botones en una fila.
 
