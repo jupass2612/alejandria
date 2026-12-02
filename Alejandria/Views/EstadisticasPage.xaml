@@ -58,9 +58,10 @@
                     <ItemsRepeater.Layout>
                         <UniformGridLayout
                             MinItemWidth="220"
-                            MinItemHeight="112"
-                            MinRowSpacing="16"
-                            MinColumnSpacing="16" />
+                            MinItemHeight="120"
+                            ItemsStretch="Fill"
+                            MinRowSpacing="24"
+                            MinColumnSpacing="24" />
                     </ItemsRepeater.Layout>
                     <ItemsRepeater.ItemTemplate>
                         <DataTemplate x:DataType="vm:KpiItem">
@@ -71,21 +72,26 @@
                                 CornerRadius="{StaticResource CardCornerRadius}"
                                 Padding="20">
                                 <StackPanel Spacing="4" VerticalAlignment="Center">
+                                    <TextBlock
+                                        Text="{x:Bind Label}"
+                                        FontSize="13"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        TextWrapping="Wrap" />
                                     <Grid>
                                         <TextBlock
                                             Text="{x:Bind Value}"
-                                            FontSize="28"
+                                            FontSize="32"
                                             FontWeight="Bold"
                                             Foreground="{x:Bind Tono, Converter={StaticResource KpiTonoToBrushConverter}}"
                                             Visibility="{x:Bind TieneTono, Converter={StaticResource BoolToVisibilityConverter}}" />
                                         <TextBlock
                                             Text="{x:Bind Value}"
-                                            FontSize="28"
+                                            FontSize="32"
                                             FontWeight="Bold"
                                             Visibility="{x:Bind TieneTono, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Invert}" />
                                     </Grid>
                                     <TextBlock
-                                        Text="{x:Bind Label}"
+                                        Text="{x:Bind Nota}"
                                         Style="{ThemeResource CaptionTextBlockStyle}"
                                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                         TextWrapping="Wrap" />
@@ -95,13 +101,68 @@
                     </ItemsRepeater.ItemTemplate>
                 </ItemsRepeater>
 
-                <!-- Atención requerida -->
-                <Border
-                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                    BorderThickness="1"
-                    CornerRadius="{StaticResource CardCornerRadius}"
-                    Padding="24">
+                <!-- Gráfica de altas y atención requerida -->
+                <Grid ColumnSpacing="24">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.6*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border
+                        Grid.Column="0"
+                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1"
+                        CornerRadius="{StaticResource CardCornerRadius}"
+                        Padding="24">
+                        <StackPanel Spacing="16">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="Altas por semana" Style="{ThemeResource SubtitleTextBlockStyle}" />
+                                <TextBlock
+                                    Text="Modelos registrados en las últimas 6 semanas, según la fecha de solicitud."
+                                    Style="{ThemeResource CaptionTextBlockStyle}"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    TextWrapping="Wrap" />
+                            </StackPanel>
+
+                            <Border BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,0,0,1">
+                                <ItemsRepeater ItemsSource="{x:Bind ViewModel.Semanas}">
+                                    <ItemsRepeater.Layout>
+                                        <UniformGridLayout MinItemWidth="64" ItemsStretch="Fill" MinColumnSpacing="20" MinRowSpacing="0" />
+                                    </ItemsRepeater.Layout>
+                                    <ItemsRepeater.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:SemanaItem">
+                                            <Grid Height="200">
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="*" />
+                                                    <RowDefinition Height="Auto" />
+                                                </Grid.RowDefinitions>
+                                                <StackPanel Grid.Row="0" VerticalAlignment="Bottom" Spacing="6">
+                                                    <TextBlock Text="{x:Bind Valor}" HorizontalAlignment="Center" FontSize="12" FontWeight="SemiBold" />
+                                                    <Border Height="{x:Bind Alto}" CornerRadius="6,6,0,0" Background="{ThemeResource AppAccentBrush}" />
+                                                </StackPanel>
+                                                <TextBlock
+                                                    Grid.Row="1"
+                                                    Margin="0,8,0,8"
+                                                    Text="{x:Bind Etiqueta}"
+                                                    HorizontalAlignment="Center"
+                                                    FontSize="12"
+                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsRepeater.ItemTemplate>
+                                </ItemsRepeater>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <Border
+                        Grid.Column="1"
+                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        BorderThickness="1"
+                        CornerRadius="{StaticResource CardCornerRadius}"
+                        Padding="24">
                     <StackPanel Spacing="12">
                         <TextBlock Text="Atención requerida" Style="{ThemeResource SubtitleTextBlockStyle}" />
 
@@ -145,8 +206,18 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
+
+                        <Button
+                            HorizontalAlignment="Stretch"
+                            Style="{StaticResource AccentButtonStyle}"
+                            CornerRadius="8"
+                            MinHeight="40"
+                            FontWeight="SemiBold"
+                            Content="Ver modelos con retraso"
+                            Click="VerRetrasosButton_Click" />
                     </StackPanel>
-                </Border>
+                    </Border>
+                </Grid>
 
                 <!-- Reportes -->
                 <Border

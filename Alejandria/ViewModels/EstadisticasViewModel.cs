@@ -11,10 +11,21 @@ public class KpiItem
     public required string Label { get; init; }
     public required string Value { get; init; }
 
+    // Línea de apoyo debajo del número
+    public string Nota { get; init; } = string.Empty;
+
     // Success, Warning, Pendiente, Danger o null
     public string? Tono { get; init; }
 
     public bool TieneTono => !string.IsNullOrEmpty(Tono);
+}
+
+// Barra de la gráfica de altas por semana
+public class SemanaItem
+{
+    public required string Etiqueta { get; init; }
+    public required string Valor { get; init; }
+    public required double Alto { get; init; }
 }
 
 // Modelo que pide atención: atrasado, documento por corregir o sin PDF
@@ -84,6 +95,7 @@ public partial class EstadisticasViewModel : ObservableObject
     public ObservableCollection<KpiItem> Kpis { get; } = new();
     public ObservableCollection<ResponsableResumenItem> Responsables { get; } = new();
     public ObservableCollection<AtencionItem> Atencion { get; } = new();
+    public ObservableCollection<SemanaItem> Semanas { get; } = new();
 
     public bool TieneAtencion => Atencion.Count > 0;
 
@@ -157,7 +169,35 @@ public partial class EstadisticasViewModel : ObservableObject
     private static bool Contiene(string campo, string texto) =>
         !string.IsNullOrEmpty(campo) && campo.Contains(texto, StringComparison.OrdinalIgnoreCase);
 
-    // Los que más urgen primero, máximo 6
+    // Altas de las últimas 6 semanas (semana de lunes a domingo)
+    private void ArmarSemanas(List<ModelRecord> modelos)
+    {
+        var hoy = DateTime.Today;
+        var lunesActual = hoy.AddDays(-(((int)hoy.DayOfWeek + 6) % 7));
+
+        var conteos = new List<(DateTime Inicio, int Cuantos)>();
+        for (var i = 5; i >= 0; i--)
+        {
+            var inicio = lunesActual.AddDays(-7 * i);
+            var fin = inicio.AddDays(7);
+            conteos.Add((inicio, modelos.Count(m => m.FechaSolicitud.Date >= inicio && m.FechaSolicitud.Date < fin)));
+        }
+
+        var maximo = conteos.Max(c => c.Cuantos);
+
+        Semanas.Clear();
+        foreach (var (inicio, cuantos) in conteos)
+        {
+            Semanas.Add(new SemanaItem
+            {
+                Etiqueta = inicio == lunesActual ? "Esta semana" : inicio.ToString("dd/MM"),
+                Valor = cuantos.ToString(),
+                Alto = maximo > 0 ? Math.Max(4, 150.0 * cuantos / maximo) : 4
+            });
+        }
+    }
+
+    // Los que más urgen primero, máximo 4
     private void ArmarAtencion(List<ModeloResumenItem> resumenes, Dictionary<int, List<DetalleConfiguracion>> detalles)
     {
         var items = new List<(int Prioridad, int Dias, AtencionItem Item)>();
@@ -206,7 +246,7 @@ public partial class EstadisticasViewModel : ObservableObject
         }
 
         Atencion.Clear();
-        foreach (var x in items.OrderBy(i => i.Prioridad).ThenByDescending(i => i.Dias).Take(6))
+        foreach (var x in items.OrderBy(i => i.Prioridad).ThenByDescending(i => i.Dias).Take(4))
         {
             Atencion.Add(x.Item);
         }
@@ -306,14 +346,15 @@ public partial class EstadisticasViewModel : ObservableObject
             var total = modelos.Count;
             var porcentaje = total > 0 ? Math.Round(100.0 * terminados / total) : 0;
 
+            var delMes = modelos.Count(m => m.FechaSolicitud.Year == DateTime.Today.Year && m.FechaSolicitud.Month == DateTime.Today.Month);
+
             Kpis.Clear();
-            Kpis.Add(new KpiItem { Label = "Total de modelos", Value = total.ToString() });
-            Kpis.Add(new KpiItem { Label = "Terminados", Value = terminados.ToString(), Tono = "Success" });
-            Kpis.Add(new KpiItem { Label = "En Proceso", Value = enProceso.ToString(), Tono = "Warning" });
-            Kpis.Add(new KpiItem { Label = "Pendientes", Value = pendientes.ToString(), Tono = "Pendiente" });
-            Kpis.Add(new KpiItem { Label = "Pendientes a corrección de documento", Value = bloqueados.ToString(), Tono = "Danger" });
-            Kpis.Add(new KpiItem { Label = "Fuera de plazo (sin terminar)", Value = fueraDePlazo.ToString(), Tono = "Danger" });
-            Kpis.Add(new KpiItem { Label = "% Completado", Value = $"{porcentaje:0}%" });
+            Kpis.Add(new KpiItem { Label = "Total de modelos", Value = total.ToString(), Nota = $"{delMes} registrado{(delMes == 1 ? string.Empty : "s")} este mes" });
+            Kpis.Add(new KpiItem { Label = "Terminados", Value = terminados.ToString(), Tono = "Success", Nota = $"{porcentaje:0}% completado" });
+            Kpis.Add(new KpiItem { Label = "En Proceso", Value = enProceso.ToString(), Tono = "Warning", Nota = $"{pendientes} pendiente{(pendientes == 1 ? string.Empty : "s")} · {bloqueados} con documento por corregir" });
+            Kpis.Add(new KpiItem { Label = "Fuera de plazo", Value = fueraDePlazo.ToString(), Tono = "Danger", Nota = fueraDePlazo > 0 ? "Requiere atención" : "Todo en plazo" });
+
+            ArmarSemanas(modelos);
 
             var maxTareas = conteoPorResponsable.Values.DefaultIfEmpty(0).Max();
 

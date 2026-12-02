@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 1.33.0
+- Estadísticas como la propuesta: cuatro KPIs en una fila (Total de modelos, Terminados, En Proceso, Fuera de plazo) con su línea de apoyo, gráfica de altas por semana (últimas 6) y "Atención requerida" a un lado con el botón "Ver modelos con retraso", que abre Modelos filtrado en Atrasados.
+- Los datos de Pendientes, documento por corregir y % completado pasaron a la línea de apoyo de los KPIs.
+
 ## 1.32.1
 - Corregido: los diálogos salían en tema oscuro aunque la app estuviera en claro (o al revés). Ahora toman el tema de la app.
 - Añadir/Editar modelo: ya no usa los botones del sistema; lleva su propio encabezado con X, esquinas de 16 px, botones Cancelar y Guardar a la derecha y el aviso de lo que falta a la izquierda, como la propuesta.

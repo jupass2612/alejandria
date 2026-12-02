@@ -3,6 +3,7 @@ using Alejandria.ViewModels;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Navigation;
 
 namespace Alejandria.Views;
 
@@ -14,6 +15,18 @@ public sealed partial class ModelosPage : Page
     {
         InitializeComponent();
         Loaded += ModelosPage_Loaded;
+    }
+
+    // Estadísticas puede abrir Modelos ya filtrado en Atrasados
+    protected override void OnNavigatedTo(NavigationEventArgs e)
+    {
+        base.OnNavigatedTo(e);
+
+        if (e.Parameter is string filtro && filtro == ModelosViewModel.FiltroAtrasados)
+        {
+            ViewModel.Filtro = filtro;
+            FiltroBar.SelectedItem = FiltroBar.Items[3];
+        }
     }
 
     private async void ModelosPage_Loaded(object sender, RoutedEventArgs e)
