@@ -87,6 +87,7 @@ public static class GuardarEnSetupDialog
         var dialog = new ContentDialog
         {
             XamlRoot = xamlRoot,
+            RequestedTheme = DialogThemeHelper.Actual(xamlRoot),
             Title = "Guardar en Setup",
             PrimaryButtonText = "Guardar",
             CloseButtonText = "Cancelar",

@@ -8,6 +8,7 @@
         <ResourceDictionary>
             <converters:CountToVisibilityConverter x:Key="CountToVisibilityConverter" />
             <converters:StatusToBrushConverter x:Key="StatusToBrushConverter" />
+            <converters:StatusToTintBrushConverter x:Key="StatusToTintBrushConverter" />
             <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
             <converters:KpiTonoToBrushConverter x:Key="KpiTonoToBrushConverter" />
             <ResourceDictionary.MergedDictionaries>

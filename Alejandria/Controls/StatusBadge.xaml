@@ -7,16 +7,24 @@
     mc:Ignorable="d">
 
     <Border
-        Background="{x:Bind Status, Mode=OneWay, Converter={StaticResource StatusToBrushConverter}}"
-        CornerRadius="4"
-        Padding="10,4"
+        Height="24"
+        Background="{x:Bind Status, Mode=OneWay, Converter={StaticResource StatusToTintBrushConverter}}"
+        CornerRadius="12"
+        Padding="10,0"
         HorizontalAlignment="Left"
         VerticalAlignment="Center">
-        <TextBlock
-            Text="{x:Bind Status, Mode=OneWay}"
-            Foreground="White"
-            FontSize="12"
-            FontWeight="SemiBold"
-            TextWrapping="NoWrap" />
+        <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+            <Ellipse
+                Width="6"
+                Height="6"
+                VerticalAlignment="Center"
+                Fill="{x:Bind Status, Mode=OneWay, Converter={StaticResource StatusToBrushConverter}}" />
+            <TextBlock
+                Text="{x:Bind Status, Mode=OneWay}"
+                FontSize="12"
+                FontWeight="SemiBold"
+                VerticalAlignment="Center"
+                TextWrapping="NoWrap" />
+        </StackPanel>
     </Border>
 </UserControl>

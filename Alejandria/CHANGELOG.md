@@ -1,5 +1,71 @@
 # Historial de cambios
 
+## 1.39.0
+- Ajustes como la propuesta: página a todo el ancho con secciones (Apariencia, Comportamiento, Actualizaciones, Documentos y Diagnóstico), cada ajuste con su control alineado a la derecha, y la ruta de Documentos en Setup en su propia caja con los botones en una fila.
+
+## 1.38.0
+- Histórico como la propuesta: título con conteo y búsqueda arriba, aviso de archivado en franja azul, pestañas por área con conteo, y la tabla con Modelo (nombre y número juntos), áreas como etiquetas, estatus en píldora, solicitud y acciones.
+
+## 1.37.2
+- Menú lateral: se quitó el bloque de logo y subtítulo de arriba, que repetía el nombre de la barra de título.
+
+## 1.37.1
+- Paso 3: el serial de ejemplo ocupa todo el ancho y se parte en varias líneas, para ver completos los seriales largos.
+
+## 1.37.0
+- Menú lateral como la propuesta: logo con subtítulo arriba, usuario y versión abajo, opción activa con fondo azul suave y menú siempre visible.
+- Los estatus ahora son píldoras suaves con punto de color en toda la app.
+- Configurar modelo: serial, plantilla y MODELID en una sola fila; "Probar serial" con botón a todo el ancho y valores a la derecha.
+
+## 1.36.1
+- Corrige la compilación: ModeloResumenItem vuelve a existir en su propio archivo.
+
+## 1.36.0
+- Se quitó la página Modelos del menú: se configura desde el botón Configurar de Altas de Modelos. "Ver modelos con retraso" de Estadísticas ahora lleva a Altas de Modelos.
+- Configurar modelo: el área activa se ve en azul, y Anterior / Siguiente / Guardar configuración quedan fijos abajo.
+
+## 1.35.0
+- Configurar modelo igual a la propuesta: el Área ahora son pestañas (SMT-BE | TLA) en lugar de un combo.
+- Los 4 pasos van a todo el ancho, con borde y fondo en el paso activo, y debajo quedan el formulario y el panel "Probar serial".
+
+## 1.34.0
+- Configurar modelo como la propuesta: encabezado con ruta (Modelos / nombre), título, píldora "BD iMES · estatus (N de 3)" y botón Guardar cambios arriba.
+- "Probar serial" pasó a un panel a la derecha, visible en el Paso 3, con el resultado y el payload completo del endpoint.
+
+## 1.33.1
+- Estadísticas: las tarjetas de KPI ya no cortan el texto y llenan el ancho; la gráfica de altas es más alta para igualar a Atención requerida.
+
+## 1.33.0
+- Estadísticas como la propuesta: cuatro KPIs en una fila (Total de modelos, Terminados, En Proceso, Fuera de plazo) con su línea de apoyo, gráfica de altas por semana (últimas 6) y "Atención requerida" a un lado con el botón "Ver modelos con retraso", que abre Modelos filtrado en Atrasados.
+- Los datos de Pendientes, documento por corregir y % completado pasaron a la línea de apoyo de los KPIs.
+
+## 1.32.1
+- Corregido: los diálogos salían en tema oscuro aunque la app estuviera en claro (o al revés). Ahora toman el tema de la app.
+- Añadir/Editar modelo: ya no usa los botones del sistema; lleva su propio encabezado con X, esquinas de 16 px, botones Cancelar y Guardar a la derecha y el aviso de lo que falta a la izquierda, como la propuesta.
+
+## 1.32.0
+- Añadir y Editar modelo rediseñado como la propuesta: números de parte juntos en una tarjeta de tres columnas (SMT, BE, TLA) con interruptor "Igual que SMT", vista previa de las áreas donde se va a registrar (SMT y BE juntos salen como SMT-BE), quién recibe, fecha y quién mandó en una sola fila, y aviso de lo que falta para guardar.
+- La fecha de solicitud ahora es un campo con calendario (dd/mm/aaaa).
+
+## 1.31.0
+- Altas de Modelos rehecha como la propuesta: tres tarjetas con ícono (Modelos registrados, Por vencer a 2 días o menos, Fuera de plazo), búsqueda junto al botón Añadir modelo y pestañas de área con conteo (Todos, SMT-BE, SMT, BE, TLA).
+- Altas de Modelos: las áreas salen como etiquetas, el estatus como píldora con punto, "PDF adjunto" / "Sin PDF" junto al número y un botón Configurar en cada fila. "Quién mandó" pasó al tooltip de la fecha de solicitud.
+
+## 1.30.0
+- Estadísticas: nueva tarjeta "Atención requerida" con los modelos que más urgen (atrasados, con documento por corregir o sin PDF), con etiqueta de color.
+- Estadísticas: el número de cada KPI se ve más grande.
+
+## 1.29.0
+- Configurar modelo: la barra de pasos muestra un círculo con el número de cada paso, que cambia a palomita verde cuando el paso está Terminado, y el paso actual se resalta con un fondo azul tenue.
+
+## 1.28.0
+- Altas de Modelos: buscador (modelo, número o número de parte) y filtros por área y por quién recibe, con el conteo "Mostrando N de M".
+- Altas de Modelos: la columna Quién recibe es más ancha.
+
+## 1.27.0
+- Altas de Modelos: tarjetas de resumen (Registrados, En curso, Atrasados, Sin PDF) arriba de la tabla.
+- Altas de Modelos: la tabla junta nombre y número en una celda, avisa "Sin PDF" junto al modelo y suma las columnas Estatus y Plazo (en rojo si va atrasado).
+
 ## 1.26.0
 - Ver detalles (Histórico) ahora enseña los Work Orders activos en iMES de todos los números de parte del modelo (SMT, BE y TLA), con línea, ruta, estatus y fecha.
 

@@ -112,6 +112,7 @@ public sealed partial class SettingsPage : Page
         var confirmar = new ContentDialog
         {
             XamlRoot = XamlRoot,
+            RequestedTheme = DialogThemeHelper.Actual(XamlRoot),
             Title = "Hay una actualización disponible",
             Content = $"Versión disponible: v{resultado.VersionDisponible}\nVersión instalada: v{versionInstalada}",
             PrimaryButtonText = "Actualizar ahora",
@@ -139,6 +140,7 @@ public sealed partial class SettingsPage : Page
         var reiniciar = new ContentDialog
         {
             XamlRoot = XamlRoot,
+            RequestedTheme = DialogThemeHelper.Actual(XamlRoot),
             Title = "Actualización lista",
             Content = $"Se descargó la versión v{resultado.VersionDisponible}. Reinicia Alejandría para aplicarla.",
             PrimaryButtonText = "Reiniciar ahora",
@@ -160,6 +162,7 @@ public sealed partial class SettingsPage : Page
         var dialog = new ContentDialog
         {
             XamlRoot = XamlRoot,
+            RequestedTheme = DialogThemeHelper.Actual(XamlRoot),
             Title = $"Notas de versión (actual: v{ChangelogService.VersionActualTexto})",
             CloseButtonText = "Cerrar",
             DefaultButton = ContentDialogButton.Close,
@@ -182,6 +185,7 @@ public sealed partial class SettingsPage : Page
         var dialog = new ContentDialog
         {
             XamlRoot = XamlRoot,
+            RequestedTheme = DialogThemeHelper.Actual(XamlRoot),
             Title = "Registro de errores (últimos 5 días)",
             CloseButtonText = "Cerrar",
             DefaultButton = ContentDialogButton.Close,
@@ -279,6 +283,7 @@ public sealed partial class SettingsPage : Page
             var confirmar = new ContentDialog
             {
                 XamlRoot = XamlRoot,
+                RequestedTheme = DialogThemeHelper.Actual(XamlRoot),
                 Title = "Migrar PDFs a Setup",
                 Content = $"Hay {pendientes} PDF(s) en la carpeta Documentos de la red. Se copian a Setup con el nombre AAAA-MM-DD_TIPO_NúmeroParte_Área.pdf.\n\n" +
                           "El producto, el tipo y la fecha se leen de cada PDF; los que no tengan producto los eliges después. Si el mismo PDF ya está en Setup solo se liga. Los originales se quedan en Documentos.",
@@ -362,6 +367,7 @@ public sealed partial class SettingsPage : Page
         var dialog = new ContentDialog
         {
             XamlRoot = XamlRoot,
+            RequestedTheme = DialogThemeHelper.Actual(XamlRoot),
             Title = $"Elige el producto de {modelos.Count} modelo(s)",
             Content = new ScrollViewer { Content = lista, MaxHeight = 420, MinWidth = 480 },
             PrimaryButtonText = "Migrar estos",

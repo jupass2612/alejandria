@@ -248,6 +248,30 @@ public partial class ModelConfigViewModel : ObservableObject
     [ObservableProperty]
     private string estatusPaso4 = ConfigStatusHelper.Pendiente;
 
+    // Resumen de BD iMES (pasos 1 a 3) para el encabezado
+    [ObservableProperty]
+    private string estatusBdArea = ConfigStatusHelper.Pendiente;
+
+    public int PasosBdTerminados =>
+        new[] { EstatusPaso1, EstatusPaso2, EstatusPaso3 }.Count(e => e == ConfigStatusHelper.Terminado);
+
+    public string ResumenBdTexto => $"BD iMES · {EstatusBdArea} ({PasosBdTerminados} de 3)";
+
+    // Paso terminado: palomita verde en la barra de pasos
+    public bool Paso1Completo => EstatusPaso1 == ConfigStatusHelper.Terminado;
+    public bool Paso2Completo => EstatusPaso2 == ConfigStatusHelper.Terminado;
+    public bool Paso3Completo => EstatusPaso3 == ConfigStatusHelper.Terminado;
+    public bool Paso4Completo => EstatusPaso4 == ConfigStatusHelper.Terminado;
+    public bool Paso1NoCompleto => !Paso1Completo;
+    public bool Paso2NoCompleto => !Paso2Completo;
+    public bool Paso3NoCompleto => !Paso3Completo;
+    public bool Paso4NoCompleto => !Paso4Completo;
+
+    partial void OnEstatusPaso1Changed(string value) { OnPropertyChanged(nameof(Paso1Completo)); OnPropertyChanged(nameof(Paso1NoCompleto)); }
+    partial void OnEstatusPaso2Changed(string value) { OnPropertyChanged(nameof(Paso2Completo)); OnPropertyChanged(nameof(Paso2NoCompleto)); }
+    partial void OnEstatusPaso3Changed(string value) { OnPropertyChanged(nameof(Paso3Completo)); OnPropertyChanged(nameof(Paso3NoCompleto)); }
+    partial void OnEstatusPaso4Changed(string value) { OnPropertyChanged(nameof(Paso4Completo)); OnPropertyChanged(nameof(Paso4NoCompleto)); }
+
     // Primer paso que falta
     private int PrimerPasoPendiente()
     {
@@ -452,6 +476,7 @@ public partial class ModelConfigViewModel : ObservableObject
 
         EstatusPlataformaImes = resumen.EstatusPlataforma;
         EstatusGeneral = resumen.EstatusGeneral;
+        EstatusBdArea = resumen.EstatusBd;
 
         var pasos = ConfigStatusHelper.EstatusPasos(Detalle);
         EstatusPaso1 = pasos[0];
@@ -463,6 +488,8 @@ public partial class ModelConfigViewModel : ObservableObject
         DiasRetraso = resumen.DiasRetraso;
         EstaAtrasado = DiasRetraso > 0;
 
+        OnPropertyChanged(nameof(PasosBdTerminados));
+        OnPropertyChanged(nameof(ResumenBdTexto));
         OnPropertyChanged(nameof(ResumenFaltantes));
         OnPropertyChanged(nameof(ResumenFaltantesTono));
         OnPropertyChanged(nameof(ResumenFaltantesGlyph));

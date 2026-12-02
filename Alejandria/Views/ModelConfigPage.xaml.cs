@@ -59,7 +59,7 @@ public sealed partial class ModelConfigPage : Page
 
         _preferences.Load();
 
-        HeaderSubtitleText.Text = $"{modelo.NumeroModelo} · {modelo.NombreModelo}";
+        HeaderSubtitleText.Text = $"Altas de Modelos / {modelo.NombreModelo} · {modelo.NumeroModelo}";
 
         await ViewModel.InitializeAsync(modelo);
 
@@ -67,9 +67,53 @@ public sealed partial class ModelConfigPage : Page
         AreaCombo.ItemsSource = ViewModel.AreasDisponibles;
         AreaCombo.SelectedItem = ViewModel.AreaSeleccionada;
         _isSettingAreaProgrammatically = false;
+        ConstruirAreaPills();
 
         PopulateFieldsFromDetalle();
         await BuscarEnImesAutomaticoSiAplicaAsync();
+    }
+
+    // Área como pestañas; el combo oculto sigue siendo la fuente de la selección
+    private void ConstruirAreaPills()
+    {
+        AreaPillsPanel.Children.Clear();
+        var actual = AreaCombo.SelectedItem as string;
+
+        foreach (var area in ViewModel.AreasDisponibles)
+        {
+            var seleccionada = area == actual;
+            var boton = new Button
+            {
+                Content = area,
+                Tag = area,
+                Height = 32,
+                Padding = new Thickness(14, 0, 14, 0),
+                CornerRadius = new CornerRadius(8),
+                FontSize = 13,
+                FontWeight = seleccionada ? Microsoft.UI.Text.FontWeights.SemiBold : Microsoft.UI.Text.FontWeights.Normal,
+                BorderThickness = new Thickness(0)
+            };
+
+            if (seleccionada)
+            {
+                boton.Style = (Style)Application.Current.Resources["AccentButtonStyle"];
+            }
+            else
+            {
+                boton.Background = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Transparent);
+            }
+
+            boton.Click += AreaPill_Click;
+            AreaPillsPanel.Children.Add(boton);
+        }
+    }
+
+    private void AreaPill_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: string area } && !Equals(AreaCombo.SelectedItem, area))
+        {
+            AreaCombo.SelectedItem = area;
+        }
     }
 
     private async void AreaCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -84,6 +128,7 @@ public sealed partial class ModelConfigPage : Page
             return;
         }
 
+        ConstruirAreaPills();
         _avanceTimer.Stop();
         await ViewModel.CargarAreaAsync(area);
         PopulateFieldsFromDetalle();
@@ -389,6 +434,7 @@ public sealed partial class ModelConfigPage : Page
         var dialog = new ContentDialog
         {
             XamlRoot = XamlRoot,
+            RequestedTheme = DialogThemeHelper.Actual(XamlRoot),
             Title = ViewModel.OpcionesWoPrincipal.Count > 0 || ViewModel.OpcionesWoBe.Count > 0
                 ? "Falta un work order en iMES"
                 : "No se encontró nada en iMES",
@@ -449,6 +495,7 @@ public sealed partial class ModelConfigPage : Page
         var dialog = new ContentDialog
         {
             XamlRoot = XamlRoot,
+            RequestedTheme = DialogThemeHelper.Actual(XamlRoot),
             Title = $"Se encontraron {candidatos.Count} seriales en el PDF adjunto",
             CloseButtonText = "Cancelar"
         };

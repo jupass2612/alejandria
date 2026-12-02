@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Linq;
 using Alejandria.Models;
 using Alejandria.Services;
@@ -11,6 +12,9 @@ public sealed partial class AddModelDialog : ContentDialog
 {
     private readonly int _editingId;
     private readonly IReadOnlyList<ModelRecord> _existingRecords;
+
+    // Áreas donde se va a registrar, según los números de parte capturados
+    public ObservableCollection<string> AreasPreview { get; } = new();
 
     // Lo capturado, después de Guardar
     public ModelRecord? Result { get; private set; }
@@ -34,8 +38,8 @@ public sealed partial class AddModelDialog : ContentDialog
         if (existing is not null)
         {
             _editingId = existing.Id;
-            Title = "Editar modelo";
-            PrimaryButtonText = "Guardar cambios";
+            TituloText.Text = "Editar modelo";
+            GuardarButton.Content = "Guardar cambios";
 
             NombreModeloBox.Text = existing.NombreModelo;
             NumeroParteSmtBox.Text = existing.NumeroParteSmt;
@@ -48,11 +52,11 @@ public sealed partial class AddModelDialog : ContentDialog
             // Si ya coinciden, se marca el checkbox
             if (!string.IsNullOrWhiteSpace(existing.NumeroParteSmt) && existing.NumeroParteSmt == existing.NumeroParteBe)
             {
-                BeMismoQueSmtCheck.IsChecked = true;
+                BeMismoQueSmtCheck.IsOn = true;
             }
             if (!string.IsNullOrWhiteSpace(existing.NumeroParteSmt) && existing.NumeroParteSmt == existing.NumeroParteTla)
             {
-                TlaMismoQueSmtCheck.IsChecked = true;
+                TlaMismoQueSmtCheck.IsOn = true;
             }
         }
         else
@@ -92,6 +96,18 @@ public sealed partial class AddModelDialog : ContentDialog
 
     // BE igual que SMT
 
+    private void BeMismoQueSmt_Toggled(object sender, RoutedEventArgs e)
+    {
+        if (BeMismoQueSmtCheck.IsOn)
+        {
+            BeMismoQueSmtCheck_Checked(sender, e);
+        }
+        else
+        {
+            BeMismoQueSmtCheck_Unchecked(sender, e);
+        }
+    }
+
     private void BeMismoQueSmtCheck_Checked(object sender, RoutedEventArgs e)
     {
         NumeroParteBeBox.Text = NumeroParteSmtBox.Text;
@@ -108,6 +124,18 @@ public sealed partial class AddModelDialog : ContentDialog
     private void SincronizarBeConSmt(object sender, TextChangedEventArgs e) => NumeroParteBeBox.Text = NumeroParteSmtBox.Text;
 
     // TLA igual que SMT
+
+    private void TlaMismoQueSmt_Toggled(object sender, RoutedEventArgs e)
+    {
+        if (TlaMismoQueSmtCheck.IsOn)
+        {
+            TlaMismoQueSmtCheck_Checked(sender, e);
+        }
+        else
+        {
+            TlaMismoQueSmtCheck_Unchecked(sender, e);
+        }
+    }
 
     private void TlaMismoQueSmtCheck_Checked(object sender, RoutedEventArgs e)
     {
@@ -126,7 +154,10 @@ public sealed partial class AddModelDialog : ContentDialog
 
     private int? _duplicadoAvisadoParaId;
 
-    private void ContentDialog_PrimaryButtonClick(ContentDialog sender, ContentDialogButtonClickEventArgs args)
+    private void CerrarButton_Click(object sender, RoutedEventArgs e) => Hide();
+
+    // Guardar: valida, avisa si el número ya existe y cierra con el resultado
+    private void GuardarButton_Click(object sender, RoutedEventArgs e)
     {
         var nombre = NombreModeloBox.Text?.Trim() ?? string.Empty;
         var parteSmt = NumeroParteSmtBox.Text?.Trim() ?? string.Empty;
@@ -141,7 +172,6 @@ public sealed partial class AddModelDialog : ContentDialog
 
         if (!Validar(mostrarErrores: true))
         {
-            args.Cancel = true;
             return;
         }
 
@@ -152,7 +182,6 @@ public sealed partial class AddModelDialog : ContentDialog
             DuplicadoInfoBar.Message = $"\"{duplicado.NumeroModelo} — {duplicado.NombreModelo}\" ya tiene capturado uno de estos números de parte. Dale clic a \"Guardar\" otra vez para guardarlo de todos modos.";
             DuplicadoInfoBar.IsOpen = true;
             _duplicadoAvisadoParaId = duplicado.Id;
-            args.Cancel = true;
             return;
         }
 
@@ -165,9 +194,11 @@ public sealed partial class AddModelDialog : ContentDialog
             NumeroParteBe = parteBe,
             NumeroParteTla = parteTla,
             QuienRecibeDocumento = quienRecibe,
-            FechaSolicitud = FechaSolicitudPicker.Date.Date,
+            FechaSolicitud = (FechaSolicitudPicker.Date ?? DateTimeOffset.Now).Date,
             QuienMandoDocumento = QuienMandaBox.Text?.Trim() ?? string.Empty
         };
+
+        Hide();
     }
 
     // Si algún número de parte ya es de otro registro
@@ -226,8 +257,32 @@ public sealed partial class AddModelDialog : ContentDialog
         MostrarError(NumeroParteErrorText, faltaNumero && (mostrarErrores || tocoNumero), "Captura al menos un número de parte (SMT, BE o TLA).");
         MostrarError(QuienRecibeErrorText, faltaQuien && (mostrarErrores || _tocados.Contains(QuienRecibeBox.Name)), "Elige quién recibe el documento.");
 
+        // Vista previa de las áreas, SMT y BE juntos son SMT-BE
+        var preview = new ModelRecord
+        {
+            NumeroParteSmt = NumeroParteSmtBox.Text?.Trim() ?? string.Empty,
+            NumeroParteBe = NumeroParteBeBox.Text?.Trim() ?? string.Empty,
+            NumeroParteTla = NumeroParteTlaBox.Text?.Trim() ?? string.Empty
+        };
+        AreasPreview.Clear();
+        foreach (var area in preview.AreasDisponibles)
+        {
+            AreasPreview.Add(area);
+        }
+        AreasPreviewVacioText.Visibility = AreasPreview.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+
         var valido = !faltaNombre && !faltaNumero && !faltaQuien;
-        IsPrimaryButtonEnabled = valido;
+
+        // Aviso de qué falta
+        var faltantes = new List<string>();
+        if (faltaNombre) faltantes.Add("nombre");
+        if (faltaNumero) faltantes.Add("número de parte");
+        if (faltaQuien) faltantes.Add("quién recibe");
+        FaltantesText.Text = $"Faltan: {string.Join(", ", faltantes)}";
+        FaltantesText.Visibility = valido ? Visibility.Collapsed : Visibility.Visible;
+        ListoText.Visibility = valido ? Visibility.Visible : Visibility.Collapsed;
+
+        GuardarButton.IsEnabled = valido;
         return valido;
     }
 

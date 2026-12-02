@@ -21,23 +21,44 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <StackPanel Grid.Row="0" Spacing="4">
-            <TextBlock Text="Histórico" Style="{ThemeResource TitleTextBlockStyle}" />
-            <TextBlock
-                Text="Modelos con Estatus General Terminado (todas sus áreas completas). Se archivan aquí automáticamente y ya no se pueden editar ni volver a configurar — si cambió un número de parte, usa &quot;Actualizar&quot; para crear un modelo nuevo a partir de este."
-                Style="{ThemeResource BodyTextBlockStyle}"
-                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                TextWrapping="Wrap" />
-        </StackPanel>
+        <!-- Título y búsqueda -->
+        <Grid Grid.Row="0" ColumnSpacing="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="320" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
+                <TextBlock Text="Histórico" Style="{ThemeResource TitleTextBlockStyle}" />
+                <TextBlock Text="{x:Bind ViewModel.SubtituloTexto, Mode=OneWay}" FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            </StackPanel>
+            <TextBox
+                x:Name="SearchBox"
+                Grid.Column="1"
+                MinHeight="40"
+                VerticalAlignment="Center"
+                CornerRadius="{StaticResource ButtonCornerRadius}"
+                PlaceholderText="Buscar modelo o número de parte (Ctrl+F)"
+                TextChanged="SearchBox_TextChanged" />
+        </Grid>
 
-        <TextBox
-            x:Name="SearchBox"
-            Grid.Row="1"
-            Margin="0,16,0,0"
-            MaxWidth="420"
-            HorizontalAlignment="Left"
-            PlaceholderText="Buscar por nombre de modelo o número de parte (Ctrl+F)"
-            TextChanged="SearchBox_TextChanged" />
+        <!-- Aviso de archivado -->
+        <Grid Grid.Row="1" Margin="0,20,0,0" CornerRadius="{StaticResource CardCornerRadius}">
+            <Border Opacity="0.12" Background="{ThemeResource AppAccentBrush}" />
+            <Border BorderThickness="1" BorderBrush="{ThemeResource AppAccentBrush}" Opacity="0.35" CornerRadius="{StaticResource CardCornerRadius}" />
+            <Grid Padding="16,12" ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <FontIcon Glyph="&#xE946;" FontSize="16" Foreground="{ThemeResource AppAccentBrush}" VerticalAlignment="Top" Margin="0,2,0,0" />
+                <TextBlock
+                    Grid.Column="1"
+                    FontSize="13"
+                    TextWrapping="Wrap"
+                    Foreground="{ThemeResource AppAccentBrush}"
+                    Text="Aquí se archivan los modelos con todas sus áreas completas. Ya no se pueden editar ni volver a configurar. Si cambió un número de parte, usa &quot;Actualizar&quot; para crear un modelo nuevo a partir de este." />
+            </Grid>
+        </Grid>
 
         <InfoBar
             Grid.Row="2"
@@ -49,8 +70,9 @@
             Visibility="{x:Bind ViewModel.HasError, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
             IsClosable="False" />
 
-        <ScrollViewer Grid.Row="3" Margin="0,16,0,0" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
         <Border
+            Grid.Row="3"
+            Margin="0,20,0,0"
             Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
             BorderThickness="1"
@@ -59,34 +81,80 @@
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
-                <!-- Encabezado -->
+                <!-- Pestañas de área -->
                 <Grid
                     Grid.Row="0"
-                    Padding="20,14"
+                    Padding="20,12"
                     ColumnSpacing="12"
-                    Background="{ThemeResource CardStrokeColorDefaultBrush}">
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="0,0,0,1">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="120" />
-                        <ColumnDefinition Width="200" />
-                        <ColumnDefinition Width="110" />
-                        <ColumnDefinition Width="130" />
-                        <ColumnDefinition Width="150" />
-                        <ColumnDefinition Width="320" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" Text="Número de modelo" Style="{ThemeResource BodyStrongTextBlockStyle}" />
-                    <TextBlock Grid.Column="1" Text="Nombre de modelo" Style="{ThemeResource BodyStrongTextBlockStyle}" />
-                    <TextBlock Grid.Column="2" Text="Áreas" Style="{ThemeResource BodyStrongTextBlockStyle}" />
-                    <TextBlock Grid.Column="3" Text="Estatus General" Style="{ThemeResource BodyStrongTextBlockStyle}" />
-                    <TextBlock Grid.Column="4" Text="Fecha de solicitud" Style="{ThemeResource BodyStrongTextBlockStyle}" />
-                    <TextBlock Grid.Column="5" Text="" />
+
+                    <ItemsControl Grid.Column="0" ItemsSource="{x:Bind ViewModel.AreaTabs, Mode=OneWay}" VerticalAlignment="Center">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" Spacing="8" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:AreaTab">
+                                <Button
+                                    Tag="{x:Bind Nombre}"
+                                    Click="AreaTab_Click"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Padding="12,6"
+                                    CornerRadius="8">
+                                    <Grid>
+                                        <Border Margin="-12,-6" CornerRadius="8" Opacity="0.12" Background="{ThemeResource AppAccentBrush}" Visibility="{x:Bind Seleccionada, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                        <TextBlock Text="{x:Bind Texto}" FontSize="13" FontWeight="SemiBold" Foreground="{ThemeResource AppAccentBrush}" Visibility="{x:Bind Seleccionada, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                        <TextBlock Text="{x:Bind Texto}" FontSize="13" FontWeight="Medium" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="{x:Bind NoSeleccionada, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                    </Grid>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock
+                        Grid.Column="1"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        FontSize="12"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Text="{x:Bind ViewModel.ResumenFiltro, Mode=OneWay}" />
+                </Grid>
+
+                <!-- Encabezado -->
+                <Grid
+                    Grid.Row="1"
+                    Padding="20,10"
+                    ColumnSpacing="12"
+                    Background="{ThemeResource AppBackgroundBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="0,0,0,1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" MinWidth="200" />
+                        <ColumnDefinition Width="150" />
+                        <ColumnDefinition Width="140" />
+                        <ColumnDefinition Width="110" />
+                        <ColumnDefinition Width="300" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Modelo" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock Grid.Column="1" Text="Áreas" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock Grid.Column="2" Text="Estatus" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock Grid.Column="3" Text="Solicitud" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                 </Grid>
 
                 <!-- Filas -->
                 <ListView
-                    Grid.Row="1"
+                    Grid.Row="2"
                     ItemsSource="{x:Bind ViewModel.Modelos}"
                     SelectionMode="None"
                     IsItemClickEnabled="False"
@@ -95,28 +163,42 @@
 
                     <ListView.ItemTemplate>
                         <DataTemplate x:DataType="vm:ModeloResumenItem">
-                            <Grid Padding="20,10" ColumnSpacing="12">
+                            <Grid Padding="20,0" Height="64" ColumnSpacing="12" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,0,0,1">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="120" />
-                                    <ColumnDefinition Width="200" />
-                                    <ColumnDefinition Width="110" />
-                                    <ColumnDefinition Width="130" />
+                                    <ColumnDefinition Width="*" MinWidth="200" />
                                     <ColumnDefinition Width="150" />
-                                    <ColumnDefinition Width="320" />
+                                    <ColumnDefinition Width="140" />
+                                    <ColumnDefinition Width="110" />
+                                    <ColumnDefinition Width="300" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="{x:Bind Modelo.NumeroModelo}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                                <TextBlock Grid.Column="1" Text="{x:Bind Modelo.NombreModelo}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                                <TextBlock Grid.Column="2" Text="{x:Bind Modelo.AreasAplicablesTexto}" VerticalAlignment="Center" ToolTipService.ToolTip="{x:Bind Modelo.AreasAplicablesTexto}" />
-                                <controls:StatusBadge Grid.Column="3" Status="{x:Bind EstatusGeneral}" VerticalAlignment="Center" />
-                                <TextBlock Grid.Column="4" Text="{x:Bind Modelo.FechaSolicitudTexto}" VerticalAlignment="Center" />
-                                <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Bind Modelo.NombreModelo}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{x:Bind Modelo.NombreModelo}" />
+                                    <TextBlock Text="{x:Bind Modelo.NumeroModelo}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                </StackPanel>
+                                <ItemsControl Grid.Column="1" ItemsSource="{x:Bind Modelo.AreasDisponibles}" VerticalAlignment="Center">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal" Spacing="6" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="x:String">
+                                            <Border Height="24" Padding="8,0" CornerRadius="6" Background="{ThemeResource SubtleFillColorSecondaryBrush}">
+                                                <TextBlock Text="{x:Bind}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <controls:StatusBadge Grid.Column="2" Status="{x:Bind EstatusGeneral}" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="3" Text="{x:Bind Modelo.FechaSolicitudTexto}" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Center">
                                     <Button
                                         Style="{StaticResource TableRowActionButtonStyle}"
                                         HorizontalContentAlignment="Center"
                                         ToolTipService.ToolTip="Ver la configuración ya realizada, de solo lectura"
                                         Click="VerDetallesButton_Click"
                                         Tag="{x:Bind Modelo}">
-                                        <TextBlock Text="Ver detalles" TextAlignment="Center" TextWrapping="Wrap" />
+                                        <TextBlock Text="Ver detalles" TextAlignment="Center" />
                                     </Button>
                                     <Button
                                         Style="{StaticResource TableRowActionButtonStyle}"
@@ -124,10 +206,10 @@
                                         Foreground="{ThemeResource AppDangerBrush}"
                                         HorizontalContentAlignment="Center"
                                         Visibility="{x:Bind NecesitaCorreccionDocumento, Converter={StaticResource BoolToVisibilityConverter}}"
-                                        ToolTipService.ToolTip="Este documento quedó marcado &quot;Pendiente a correcciones&quot; — sube la versión corregida"
+                                        ToolTipService.ToolTip="Este documento quedó marcado &quot;Pendiente a correcciones&quot;: sube la versión corregida"
                                         Click="AdjuntarPdfCorregidoButton_Click"
                                         Tag="{x:Bind Modelo}">
-                                        <TextBlock Text="Adjuntar PDF" TextAlignment="Center" TextWrapping="Wrap" />
+                                        <TextBlock Text="Adjuntar PDF" TextAlignment="Center" />
                                     </Button>
                                     <Button
                                         Style="{StaticResource TableRowActionButtonStyle}"
@@ -135,7 +217,7 @@
                                         ToolTipService.ToolTip="Crear un modelo nuevo a partir de este, para actualizar el número de parte de un área"
                                         Click="ActualizarButton_Click"
                                         Tag="{x:Bind Modelo}">
-                                        <TextBlock Text="Actualizar" TextAlignment="Center" TextWrapping="Wrap" />
+                                        <TextBlock Text="Actualizar" TextAlignment="Center" Foreground="{ThemeResource AppAccentBrush}" />
                                     </Button>
                                 </StackPanel>
                             </Grid>
@@ -152,7 +234,7 @@
                 </ListView>
 
                 <controls:EmptyState
-                    Grid.Row="1"
+                    Grid.Row="2"
                     Glyph="&#xE81C;"
                     Title="{x:Bind ViewModel.TituloVacio, Mode=OneWay}"
                     Message="{x:Bind ViewModel.MensajeVacio, Mode=OneWay}"
@@ -160,6 +242,5 @@
                     Visibility="{x:Bind ViewModel.MostrarEstadoVacio, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
             </Grid>
         </Border>
-        </ScrollViewer>
     </Grid>
 </Page>

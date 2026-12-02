@@ -24,24 +24,53 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
         <!-- Encabezado -->
-        <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+        <Grid Grid.Row="0" ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
             <Button
+                Grid.Column="0"
+                VerticalAlignment="Center"
                 Click="BackButton_Click"
                 Background="Transparent"
                 BorderThickness="0"
                 Padding="8"
                 CornerRadius="8"
-                ToolTipService.ToolTip="Volver a Modelos">
+                ToolTipService.ToolTip="Volver a Altas de Modelos">
                 <FontIcon Glyph="&#xE72B;" FontSize="16" />
             </Button>
-            <StackPanel>
-                <TextBlock Text="Configuración de modelo" Style="{ThemeResource TitleTextBlockStyle}" />
-                <TextBlock x:Name="HeaderSubtitleText" Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock x:Name="HeaderSubtitleText" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="Configurar modelo" Style="{ThemeResource TitleTextBlockStyle}" />
             </StackPanel>
-        </StackPanel>
+
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                <Border
+                    Height="28"
+                    Padding="12,0"
+                    CornerRadius="14"
+                    VerticalAlignment="Center"
+                    Background="{x:Bind ViewModel.EstatusBdArea, Mode=OneWay, Converter={StaticResource StatusToTintBrushConverter}}"
+                    ToolTipService.ToolTip="Sale de los pasos 1 a 3 (MODELS_PARENTS, MODELS_MASTER y MODELS_SERIALNUMBERSPECS)">
+                    <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <Ellipse Width="6" Height="6" VerticalAlignment="Center" Fill="{x:Bind ViewModel.EstatusBdArea, Mode=OneWay, Converter={StaticResource StatusToBrushConverter}}" />
+                        <TextBlock Text="{x:Bind ViewModel.ResumenBdTexto, Mode=OneWay}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Border>
+                <Button
+                    Content="Guardar cambios"
+                    Style="{StaticResource CardPrimaryActionButtonStyle}"
+                    Click="SaveButton_Click" />
+            </StackPanel>
+        </Grid>
 
         <!-- Área, documento, plazo y estatus -->
         <Border
@@ -66,8 +95,12 @@
                     <!-- Cada área tiene su propia config -->
                     <StackPanel Grid.Column="0" Spacing="6">
                         <TextBlock Text="Área" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <Border Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="10" Padding="3" HorizontalAlignment="Left">
+                            <StackPanel x:Name="AreaPillsPanel" Orientation="Horizontal" Spacing="4" />
+                        </Border>
                         <ComboBox
                             x:Name="AreaCombo"
+                            Visibility="Collapsed"
                             MinWidth="140"
                             ToolTipService.ToolTip="Cada área tiene su propia configuración de BD y Plataforma iMES"
                             SelectionChanged="AreaCombo_SelectionChanged" />
@@ -160,9 +193,19 @@
         </StackPanel>
 
         <ScrollViewer x:Name="PasosScroll" Grid.Row="5" Margin="0,16,0,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Spacing="20" HorizontalAlignment="Stretch">
+        <Grid ColumnSpacing="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
 
-            <!-- Barra de pasos -->
+        <!-- Los 4 pasos, a todo el ancho -->
+        <Grid Grid.Row="0" Grid.ColumnSpan="2">
+            
             <Border
                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
@@ -185,14 +228,26 @@
                         HorizontalContentAlignment="Stretch"
                         Background="Transparent"
                         BorderThickness="0"
-                        Padding="12,10,12,0"
-                        CornerRadius="8">
+                        Padding="16,14,16,14"
+                        CornerRadius="10">
+                        <Grid>
+                            <Border Margin="-16,-14" CornerRadius="10" IsHitTestVisible="False" Opacity="0.12" Background="{ThemeResource AppAccentBrush}" Visibility="{x:Bind ViewModel.EsPaso1, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                            <Border Margin="-16,-14" CornerRadius="10" IsHitTestVisible="False" BorderThickness="1" BorderBrush="{ThemeResource AppAccentBrush}" Visibility="{x:Bind ViewModel.EsPaso1, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
                         <StackPanel Spacing="6">
-                            <TextBlock Text="Paso 1" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Grid Width="24" Height="24">
+                                    <Border CornerRadius="12" Background="{ThemeResource SubtleFillColorSecondaryBrush}" Visibility="{x:Bind ViewModel.Paso1NoCompleto, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                    <TextBlock Text="1" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{x:Bind ViewModel.Paso1NoCompleto, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                    <Border CornerRadius="12" Background="{ThemeResource AppSuccessBrush}" Visibility="{x:Bind ViewModel.Paso1Completo, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                                        <FontIcon Glyph="&#xE73E;" FontSize="12" Foreground="White" />
+                                    </Border>
+                                </Grid>
+                                <TextBlock Text="Paso 1" VerticalAlignment="Center" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
                             <TextBlock Text="MODELS_PARENTS" Style="{ThemeResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" />
                             <controls:StatusBadge Status="{x:Bind ViewModel.EstatusPaso1, Mode=OneWay}" HorizontalAlignment="Left" />
-                            <Border Height="3" Margin="0,4,0,0" CornerRadius="2" Background="{ThemeResource AppAccentBrush}" Visibility="{x:Bind ViewModel.EsPaso1, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
                         </StackPanel>
+                        </Grid>
                     </Button>
                     <Button
                         x:Name="Paso2Button"
@@ -203,14 +258,26 @@
                         HorizontalContentAlignment="Stretch"
                         Background="Transparent"
                         BorderThickness="0"
-                        Padding="12,10,12,0"
-                        CornerRadius="8">
+                        Padding="16,14,16,14"
+                        CornerRadius="10">
+                        <Grid>
+                            <Border Margin="-16,-14" CornerRadius="10" IsHitTestVisible="False" Opacity="0.12" Background="{ThemeResource AppAccentBrush}" Visibility="{x:Bind ViewModel.EsPaso2, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                            <Border Margin="-16,-14" CornerRadius="10" IsHitTestVisible="False" BorderThickness="1" BorderBrush="{ThemeResource AppAccentBrush}" Visibility="{x:Bind ViewModel.EsPaso2, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
                         <StackPanel Spacing="6">
-                            <TextBlock Text="Paso 2" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Grid Width="24" Height="24">
+                                    <Border CornerRadius="12" Background="{ThemeResource SubtleFillColorSecondaryBrush}" Visibility="{x:Bind ViewModel.Paso2NoCompleto, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                    <TextBlock Text="2" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{x:Bind ViewModel.Paso2NoCompleto, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                    <Border CornerRadius="12" Background="{ThemeResource AppSuccessBrush}" Visibility="{x:Bind ViewModel.Paso2Completo, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                                        <FontIcon Glyph="&#xE73E;" FontSize="12" Foreground="White" />
+                                    </Border>
+                                </Grid>
+                                <TextBlock Text="Paso 2" VerticalAlignment="Center" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
                             <TextBlock Text="MODELS_MASTER" Style="{ThemeResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" />
                             <controls:StatusBadge Status="{x:Bind ViewModel.EstatusPaso2, Mode=OneWay}" HorizontalAlignment="Left" />
-                            <Border Height="3" Margin="0,4,0,0" CornerRadius="2" Background="{ThemeResource AppAccentBrush}" Visibility="{x:Bind ViewModel.EsPaso2, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
                         </StackPanel>
+                        </Grid>
                     </Button>
                     <Button
                         x:Name="Paso3Button"
@@ -221,14 +288,26 @@
                         HorizontalContentAlignment="Stretch"
                         Background="Transparent"
                         BorderThickness="0"
-                        Padding="12,10,12,0"
-                        CornerRadius="8">
+                        Padding="16,14,16,14"
+                        CornerRadius="10">
+                        <Grid>
+                            <Border Margin="-16,-14" CornerRadius="10" IsHitTestVisible="False" Opacity="0.12" Background="{ThemeResource AppAccentBrush}" Visibility="{x:Bind ViewModel.EsPaso3, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                            <Border Margin="-16,-14" CornerRadius="10" IsHitTestVisible="False" BorderThickness="1" BorderBrush="{ThemeResource AppAccentBrush}" Visibility="{x:Bind ViewModel.EsPaso3, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
                         <StackPanel Spacing="6">
-                            <TextBlock Text="Paso 3" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Grid Width="24" Height="24">
+                                    <Border CornerRadius="12" Background="{ThemeResource SubtleFillColorSecondaryBrush}" Visibility="{x:Bind ViewModel.Paso3NoCompleto, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                    <TextBlock Text="3" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{x:Bind ViewModel.Paso3NoCompleto, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                    <Border CornerRadius="12" Background="{ThemeResource AppSuccessBrush}" Visibility="{x:Bind ViewModel.Paso3Completo, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                                        <FontIcon Glyph="&#xE73E;" FontSize="12" Foreground="White" />
+                                    </Border>
+                                </Grid>
+                                <TextBlock Text="Paso 3" VerticalAlignment="Center" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
                             <TextBlock Text="MODELS_SERIALNUMBERSPECS" Style="{ThemeResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" />
                             <controls:StatusBadge Status="{x:Bind ViewModel.EstatusPaso3, Mode=OneWay}" HorizontalAlignment="Left" />
-                            <Border Height="3" Margin="0,4,0,0" CornerRadius="2" Background="{ThemeResource AppAccentBrush}" Visibility="{x:Bind ViewModel.EsPaso3, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
                         </StackPanel>
+                        </Grid>
                     </Button>
                     <Button
                         x:Name="Paso4Button"
@@ -239,17 +318,33 @@
                         HorizontalContentAlignment="Stretch"
                         Background="Transparent"
                         BorderThickness="0"
-                        Padding="12,10,12,0"
-                        CornerRadius="8">
+                        Padding="16,14,16,14"
+                        CornerRadius="10">
+                        <Grid>
+                            <Border Margin="-16,-14" CornerRadius="10" IsHitTestVisible="False" Opacity="0.12" Background="{ThemeResource AppAccentBrush}" Visibility="{x:Bind ViewModel.EsPaso4, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                            <Border Margin="-16,-14" CornerRadius="10" IsHitTestVisible="False" BorderThickness="1" BorderBrush="{ThemeResource AppAccentBrush}" Visibility="{x:Bind ViewModel.EsPaso4, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
                         <StackPanel Spacing="6">
-                            <TextBlock Text="Paso 4" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Grid Width="24" Height="24">
+                                    <Border CornerRadius="12" Background="{ThemeResource SubtleFillColorSecondaryBrush}" Visibility="{x:Bind ViewModel.Paso4NoCompleto, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                    <TextBlock Text="4" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{x:Bind ViewModel.Paso4NoCompleto, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                    <Border CornerRadius="12" Background="{ThemeResource AppSuccessBrush}" Visibility="{x:Bind ViewModel.Paso4Completo, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                                        <FontIcon Glyph="&#xE73E;" FontSize="12" Foreground="White" />
+                                    </Border>
+                                </Grid>
+                                <TextBlock Text="Paso 4" VerticalAlignment="Center" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
                             <TextBlock Text="Plataforma iMES" Style="{ThemeResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" />
                             <controls:StatusBadge Status="{x:Bind ViewModel.EstatusPaso4, Mode=OneWay}" HorizontalAlignment="Left" />
-                            <Border Height="3" Margin="0,4,0,0" CornerRadius="2" Background="{ThemeResource AppAccentBrush}" Visibility="{x:Bind ViewModel.EsPaso4, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
                         </StackPanel>
+                        </Grid>
                     </Button>
                 </Grid>
             </Border>
+        </Grid>
+
+        <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,20,0,0" Spacing="20" HorizontalAlignment="Stretch">
+
 
             <!-- Paso 1 · MODELS_PARENTS -->
             <Border
@@ -352,7 +447,7 @@
                         Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                         TextWrapping="Wrap" />
 
-                    <!-- Serial, plantilla y MODELID -->
+                    <!-- Serial a todo el ancho (hay seriales largos) -->
                     <StackPanel Spacing="6">
                         <TextBlock Text="Serial de ejemplo" Style="{ThemeResource BodyStrongTextBlockStyle}" />
                         <Grid ColumnSpacing="8">
@@ -364,10 +459,15 @@
                                 x:Name="SerialPruebaBox"
                                 Grid.Column="0"
                                 FontFamily="Consolas"
+                                TextWrapping="Wrap"
+                                AcceptsReturn="False"
+                                MinHeight="44"
+                                MaxHeight="96"
                                 PlaceholderText="Serial de ejemplo"
                                 Text="{x:Bind ViewModel.SerialPrueba, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                             <Button
                                 Grid.Column="1"
+                                VerticalAlignment="Top"
                                 Content="Extraer del PDF"
                                 Click="ExtraerSerialDelPdfButton_Click"
                                 ToolTipService.ToolTip="Saca el serial del &quot;Laser Serial Number real example&quot; del PDF adjunto" />
@@ -473,67 +573,6 @@
                             ScrollViewer.HorizontalScrollBarVisibility="Auto"
                             ScrollViewer.VerticalScrollBarVisibility="Auto" />
                     </StackPanel>
-
-                    <!-- Probar en iMES -->
-                    <Border BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,1,0,0" Padding="0,16,0,0">
-                        <StackPanel Spacing="10">
-                            <TextBlock Text="Probar en iMES" Style="{ThemeResource BodyStrongTextBlockStyle}" />
-                            <TextBlock
-                                Text="Ya con el INSERT corrido, prueba el mismo serial para ver que iMES lo reconozca."
-                                Style="{ThemeResource CaptionTextBlockStyle}"
-                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                TextWrapping="Wrap" />
-                            <Button
-                                Content="Probar"
-                                Style="{ThemeResource AccentButtonStyle}"
-                                HorizontalAlignment="Left"
-                                IsEnabled="{x:Bind ViewModel.PuedeProbarSerial, Mode=OneWay}"
-                                Click="ProbarSerialButton_Click" />
-                            <InfoBar
-                                x:Name="ResultadoSerialInfoBar"
-                                Title="Resultado"
-                                Message="{x:Bind ViewModel.ResultadoSerialMensaje, Mode=OneWay}"
-                                IsOpen="{x:Bind ViewModel.TieneResultadoSerial, Mode=OneWay}"
-                                IsClosable="True" />
-                            <Border
-                                Background="{ThemeResource LayerFillColorDefaultBrush}"
-                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                BorderThickness="1"
-                                CornerRadius="{StaticResource CardCornerRadius}"
-                                Padding="4"
-                                Visibility="{x:Bind ViewModel.ResultadoSerialEncontrado, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                                <ItemsControl ItemsSource="{x:Bind ViewModel.PayloadSerial}">
-                                    <ItemsControl.ItemsPanel>
-                                        <ItemsPanelTemplate>
-                                            <ItemsStackPanel />
-                                        </ItemsPanelTemplate>
-                                    </ItemsControl.ItemsPanel>
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate x:DataType="models:ImesCampoPayload">
-                                            <Grid ColumnSpacing="16" Padding="12,8">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="220" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <TextBlock
-                                                    Grid.Column="0"
-                                                    Text="{x:Bind Campo}"
-                                                    Style="{ThemeResource CaptionTextBlockStyle}"
-                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                                    FontFamily="Consolas"
-                                                    TextTrimming="CharacterEllipsis" />
-                                                <TextBlock
-                                                    Grid.Column="1"
-                                                    Text="{x:Bind Valor}"
-                                                    Style="{ThemeResource BodyTextBlockStyle}"
-                                                    TextWrapping="Wrap" />
-                                            </Grid>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                            </Border>
-                        </StackPanel>
-                    </Border>
 
                     <!-- Quién lo dio de alta -->
                     <Border BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,1,0,0" Padding="0,16,0,0">
@@ -669,8 +708,89 @@
                 </StackPanel>
             </Border>
 
-            <!-- Navegación y guardar -->
-            <Grid ColumnSpacing="12" Margin="0,0,0,8">
+
+        </StackPanel>
+
+        <!-- Probar serial: panel a la derecha, solo en el Paso 3 -->
+        <Border
+            Grid.Row="1"
+            Grid.Column="1"
+            Margin="0,20,0,0"
+            Width="380"
+            VerticalAlignment="Top"
+            Visibility="{x:Bind ViewModel.EsPaso3, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="1"
+            CornerRadius="{StaticResource CardCornerRadius}"
+            Padding="20">
+                <Border>
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Probar serial" Style="{ThemeResource SubtitleTextBlockStyle}" />
+                        <TextBlock
+                            Text="Ya con el INSERT corrido, prueba el mismo serial para ver que iMES lo reconozca."
+                            Style="{ThemeResource CaptionTextBlockStyle}"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            TextWrapping="Wrap" />
+                        <Button
+                            Content="Probar"
+                            Style="{ThemeResource AccentButtonStyle}"
+                            HorizontalAlignment="Stretch"
+                            IsEnabled="{x:Bind ViewModel.PuedeProbarSerial, Mode=OneWay}"
+                            Click="ProbarSerialButton_Click" />
+                        <InfoBar
+                            x:Name="ResultadoSerialInfoBar"
+                            Title="Resultado"
+                            Message="{x:Bind ViewModel.ResultadoSerialMensaje, Mode=OneWay}"
+                            IsOpen="{x:Bind ViewModel.TieneResultadoSerial, Mode=OneWay}"
+                            IsClosable="True" />
+                        <Border
+                            Background="{ThemeResource LayerFillColorDefaultBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="{StaticResource CardCornerRadius}"
+                            Padding="4"
+                            Visibility="{x:Bind ViewModel.ResultadoSerialEncontrado, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                            <ItemsControl ItemsSource="{x:Bind ViewModel.PayloadSerial}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <ItemsStackPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="models:ImesCampoPayload">
+                                        <Grid ColumnSpacing="16" Padding="12,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="140" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock
+                                                Grid.Column="0"
+                                                Text="{x:Bind Campo}"
+                                                Style="{ThemeResource CaptionTextBlockStyle}"
+                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                FontFamily="Consolas"
+                                                TextTrimming="CharacterEllipsis" />
+                                            <TextBlock
+                                                Grid.Column="1"
+                                                Text="{x:Bind Valor}"
+                                                Style="{ThemeResource BodyStrongTextBlockStyle}"
+                                                HorizontalAlignment="Right"
+                                                TextAlignment="Right"
+                                                TextWrapping="Wrap" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Border>
+                    </StackPanel>
+                </Border>
+        </Border>
+        </Grid>
+        </ScrollViewer>
+
+        <!-- Navegación y guardar -->
+            <Grid Grid.Row="6" Margin="0,16,0,0" ColumnSpacing="12">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
@@ -708,8 +828,5 @@
                         Click="SaveButton_Click" />
                 </StackPanel>
             </Grid>
-
-        </StackPanel>
-        </ScrollViewer>
     </Grid>
 </Page>

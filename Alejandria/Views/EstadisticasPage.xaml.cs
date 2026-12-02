@@ -107,6 +107,9 @@ public sealed partial class EstadisticasPage : Page
             : $"{prefijo}_{seleccionados.Count}modelos";
     }
 
+    private void VerRetrasosButton_Click(object sender, RoutedEventArgs e) =>
+        Frame.Navigate(typeof(AltasModelosPage));
+
     private async void ExportarExcelButton_Click(object sender, RoutedEventArgs e)
     {
         if (ViewModel.IsExportingExcel)

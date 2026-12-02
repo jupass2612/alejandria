@@ -18,6 +18,27 @@ public partial class HistoricoViewModel : ObservableObject
     [ObservableProperty]
     private string filtroTexto = string.Empty;
 
+    // Pestañas de área
+    public const string TodasLasAreas = "Todas las áreas";
+    private static readonly string[] OpcionesArea = { TodasLasAreas, "SMT-BE", "SMT", "BE", "TLA" };
+
+    public ObservableCollection<AreaTab> AreaTabs { get; } = new();
+
+    [ObservableProperty]
+    private string filtroArea = TodasLasAreas;
+
+    [ObservableProperty]
+    private string resumenFiltro = string.Empty;
+
+    [ObservableProperty]
+    private string subtituloTexto = string.Empty;
+
+    partial void OnFiltroAreaChanged(string value)
+    {
+        AplicarFiltro();
+        OnPropertyChanged(nameof(MostrarEstadoVacio));
+    }
+
     partial void OnFiltroTextoChanged(string value)
     {
         AplicarFiltro();
@@ -115,13 +136,33 @@ public partial class HistoricoViewModel : ObservableObject
 
         Modelos.Clear();
 
-        var coincidencias = string.IsNullOrEmpty(texto)
+        var porArea = FiltroArea == TodasLasAreas
             ? _todos
-            : _todos.Where(item => Coincide(item.Modelo, texto));
+            : _todos.Where(item => item.Modelo.AreasDisponibles.Contains(FiltroArea)).ToList();
+
+        var coincidencias = string.IsNullOrEmpty(texto)
+            ? porArea
+            : porArea.Where(item => Coincide(item.Modelo, texto));
 
         foreach (var item in coincidencias)
         {
             Modelos.Add(item);
+        }
+
+        ArmarTabs();
+        ResumenFiltro = $"Mostrando {Modelos.Count} de {_todos.Count}";
+        SubtituloTexto = $"{_todos.Count} modelo{(_todos.Count == 1 ? string.Empty : "s")} terminado{(_todos.Count == 1 ? string.Empty : "s")}";
+    }
+
+    // Pestañas con el conteo de cada área
+    private void ArmarTabs()
+    {
+        AreaTabs.Clear();
+        foreach (var nombre in OpcionesArea)
+        {
+            var cuantos = nombre == TodasLasAreas ? _todos.Count : _todos.Count(i => i.Modelo.AreasDisponibles.Contains(nombre));
+            var etiqueta = nombre == TodasLasAreas ? "Todos" : nombre;
+            AreaTabs.Add(new AreaTab(nombre, $"{etiqueta} · {cuantos}", nombre == FiltroArea));
         }
     }
 
