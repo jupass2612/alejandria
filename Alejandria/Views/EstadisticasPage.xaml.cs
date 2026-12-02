@@ -108,7 +108,7 @@ public sealed partial class EstadisticasPage : Page
     }
 
     private void VerRetrasosButton_Click(object sender, RoutedEventArgs e) =>
-        Frame.Navigate(typeof(ModelosPage), ModelosViewModel.FiltroAtrasados);
+        Frame.Navigate(typeof(AltasModelosPage));
 
     private async void ExportarExcelButton_Click(object sender, RoutedEventArgs e)
     {

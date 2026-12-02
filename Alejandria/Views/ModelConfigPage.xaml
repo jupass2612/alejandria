@@ -24,6 +24,7 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
         <!-- Encabezado -->
@@ -42,7 +43,7 @@
                 BorderThickness="0"
                 Padding="8"
                 CornerRadius="8"
-                ToolTipService.ToolTip="Volver a Modelos">
+                ToolTipService.ToolTip="Volver a Altas de Modelos">
                 <FontIcon Glyph="&#xE72B;" FontSize="16" />
             </Button>
 
@@ -702,45 +703,6 @@
                 </StackPanel>
             </Border>
 
-            <!-- Navegación y guardar -->
-            <Grid ColumnSpacing="12" Margin="0,0,0,8">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8">
-                    <Button Click="AnteriorButton_Click" IsEnabled="{x:Bind ViewModel.PuedeAnterior, Mode=OneWay}">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xE72B;" FontSize="12" />
-                            <TextBlock Text="Anterior" />
-                        </StackPanel>
-                    </Button>
-                    <Button
-                        Style="{ThemeResource AccentButtonStyle}"
-                        Click="SiguienteButton_Click"
-                        Visibility="{x:Bind ViewModel.PuedeSiguiente, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <TextBlock Text="Siguiente" />
-                            <FontIcon Glyph="&#xE72A;" FontSize="12" />
-                        </StackPanel>
-                    </Button>
-                </StackPanel>
-                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12">
-                    <TextBlock
-                        x:Name="AutoguardadoText"
-                        Text="Guardado"
-                        Style="{ThemeResource CaptionTextBlockStyle}"
-                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        VerticalAlignment="Center"
-                        Visibility="Collapsed" />
-                    <ProgressRing IsActive="{x:Bind ViewModel.IsSaving, Mode=OneWay}" Width="20" Height="20" />
-                    <Button
-                        x:Name="SaveButton"
-                        Content="Guardar configuración"
-                        Style="{StaticResource CardPrimaryActionButtonStyle}"
-                        Click="SaveButton_Click" />
-                </StackPanel>
-            </Grid>
 
         </StackPanel>
 
@@ -819,5 +781,45 @@
         </Border>
         </Grid>
         </ScrollViewer>
+
+        <!-- Navegación y guardar -->
+            <Grid Grid.Row="6" Margin="0,16,0,0" ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8">
+                    <Button Click="AnteriorButton_Click" IsEnabled="{x:Bind ViewModel.PuedeAnterior, Mode=OneWay}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <FontIcon Glyph="&#xE72B;" FontSize="12" />
+                            <TextBlock Text="Anterior" />
+                        </StackPanel>
+                    </Button>
+                    <Button
+                        Style="{ThemeResource AccentButtonStyle}"
+                        Click="SiguienteButton_Click"
+                        Visibility="{x:Bind ViewModel.PuedeSiguiente, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="Siguiente" />
+                            <FontIcon Glyph="&#xE72A;" FontSize="12" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12">
+                    <TextBlock
+                        x:Name="AutoguardadoText"
+                        Text="Guardado"
+                        Style="{ThemeResource CaptionTextBlockStyle}"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        VerticalAlignment="Center"
+                        Visibility="Collapsed" />
+                    <ProgressRing IsActive="{x:Bind ViewModel.IsSaving, Mode=OneWay}" Width="20" Height="20" />
+                    <Button
+                        x:Name="SaveButton"
+                        Content="Guardar configuración"
+                        Style="{StaticResource CardPrimaryActionButtonStyle}"
+                        Click="SaveButton_Click" />
+                </StackPanel>
+            </Grid>
     </Grid>
 </Page>

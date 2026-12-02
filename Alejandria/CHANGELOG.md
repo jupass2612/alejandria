@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 1.36.0
+- Se quitó la página Modelos del menú: se configura desde el botón Configurar de Altas de Modelos. "Ver modelos con retraso" de Estadísticas ahora lleva a Altas de Modelos.
+- Configurar modelo: el área activa se ve en azul, y Anterior / Siguiente / Guardar configuración quedan fijos abajo.
+
 ## 1.35.0
 - Configurar modelo igual a la propuesta: el Área ahora son pestañas (SMT-BE | TLA) en lugar de un combo.
 - Los 4 pasos van a todo el ancho, con borde y fondo en el paso activo, y debajo quedan el formulario y el panel "Probar serial".

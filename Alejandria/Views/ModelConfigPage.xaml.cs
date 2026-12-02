@@ -59,7 +59,7 @@ public sealed partial class ModelConfigPage : Page
 
         _preferences.Load();
 
-        HeaderSubtitleText.Text = $"Modelos / {modelo.NombreModelo} · {modelo.NumeroModelo}";
+        HeaderSubtitleText.Text = $"Altas de Modelos / {modelo.NombreModelo} · {modelo.NumeroModelo}";
 
         await ViewModel.InitializeAsync(modelo);
 
@@ -91,13 +91,16 @@ public sealed partial class ModelConfigPage : Page
                 CornerRadius = new CornerRadius(8),
                 FontSize = 13,
                 FontWeight = seleccionada ? Microsoft.UI.Text.FontWeights.SemiBold : Microsoft.UI.Text.FontWeights.Normal,
-                BorderThickness = new Thickness(0),
-                Background = seleccionada ? null : new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Transparent)
+                BorderThickness = new Thickness(0)
             };
 
             if (seleccionada)
             {
                 boton.Style = (Style)Application.Current.Resources["AccentButtonStyle"];
+            }
+            else
+            {
+                boton.Background = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Transparent);
             }
 
             boton.Click += AreaPill_Click;
