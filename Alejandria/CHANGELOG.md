@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 1.39.3
+- Ver detalles como la propuesta: encabezado con modelo y estatus, tarjeta del documento (nombre, ruta completa, Abrir PDF, Copiar ruta y Abrir carpeta), una pestaña por área con Plataforma iMES y Base de datos iMES en dos columnas, y los Work Orders activos al final.
+- Corregido: en modo claro Ver detalles se veía con tarjetas oscuras; ahora los colores siguen el tema del diálogo.
+
 ## 1.39.2
 - Ahora se ve la ruta completa del PDF de cada modelo: en Altas de Modelos al pasar el mouse sobre "PDF adjunto", y en Ver detalles (Histórico) y Configurar modelo en una fila con Copiar ruta y Abrir carpeta.
 
