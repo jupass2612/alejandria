@@ -1,5 +1,8 @@
 # Historial de cambios
 
+## 1.39.2
+- Ahora se ve la ruta completa del PDF de cada modelo: en Altas de Modelos al pasar el mouse sobre "PDF adjunto", y en Ver detalles (Histórico) y Configurar modelo en una fila con Copiar ruta y Abrir carpeta.
+
 ## 1.39.1
 - Probar serial ahora compara el modelo que regresa iMES contra el MODELID del Paso 2. Si el serial cae en otro modelo sale en rojo como "Choque" con el ID que lo atrapa, y el Paso 3 no se deja marcar como Terminado. Si falta el MODELID avisa que no se puede confirmar. El resultado se borra si cambias el serial o el MODELID.
 - Se guarda lo pendiente antes de cambiar de área y al salir de Configurar modelo, para no perder lo capturado en los últimos 2 segundos.

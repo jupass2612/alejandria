@@ -75,6 +75,7 @@ public sealed partial class ModelConfigPage : Page
 
         _preferences.Load();
 
+        RutaPdfHost.Content = Alejandria.Controls.RutaPdfPanel.Crear(modelo);
         HeaderSubtitleText.Text = $"Altas de Modelos / {modelo.NombreModelo} · {modelo.NumeroModelo}";
 
         await ViewModel.InitializeAsync(modelo);

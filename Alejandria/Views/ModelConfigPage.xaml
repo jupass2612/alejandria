@@ -143,6 +143,9 @@
                     </StackPanel>
                 </Grid>
 
+                <!-- Ruta del PDF -->
+                <ContentControl x:Name="RutaPdfHost" HorizontalContentAlignment="Stretch" />
+
                 <!-- Qué falta -->
                 <Grid ColumnSpacing="10">
                     <Grid.ColumnDefinitions>

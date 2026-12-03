@@ -16,6 +16,8 @@ public sealed partial class VerDetallesDialog : ContentDialog
 
         SubtituloText.Text = $"{modelo.NumeroModelo} — {modelo.NombreModelo}";
 
+        ContenidoStack.Children.Add(Alejandria.Controls.RutaPdfPanel.Crear(modelo));
+
         var detallesPorArea = detalles.ToDictionary(d => d.Area, d => d);
 
         foreach (var area in modelo.AreasDisponibles)
