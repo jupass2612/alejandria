@@ -42,15 +42,24 @@ public sealed partial class HistoricoPage : Page
             return;
         }
 
-        var detalles = await ViewModel.ObtenerDetallesAsync(modelo);
-
-        var dialog = new VerDetallesDialog(modelo, detalles)
+        try
         {
-            XamlRoot = XamlRoot,
-            RequestedTheme = DialogThemeHelper.Actual(XamlRoot)
-        };
+            var detalles = await ViewModel.ObtenerDetallesAsync(modelo);
 
-        await dialog.ShowAsync();
+            var dialog = new VerDetallesDialog(modelo, detalles)
+            {
+                XamlRoot = XamlRoot,
+                RequestedTheme = DialogThemeHelper.Actual(XamlRoot)
+            };
+
+            await dialog.ShowAsync();
+        }
+        catch (Exception ex)
+        {
+            // Que un error al armar el diálogo no tire la app
+            LogService.LogError("HistoricoPage.VerDetalles", ex);
+            ToastService.Mostrar("No se pudo abrir Ver detalles. Revisa el registro de errores.", ToastService.Tipo.Error);
+        }
     }
 
     private async void ActualizarButton_Click(object sender, RoutedEventArgs e)

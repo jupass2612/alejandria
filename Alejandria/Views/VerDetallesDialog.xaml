@@ -6,16 +6,15 @@
     xmlns:local="using:Alejandria.Views"
     CloseButtonText="Cerrar"
     CloseButtonStyle="{StaticResource AccentButtonStyle}"
-    DefaultButton="Close"
-    Background="{ThemeResource DetalleDialogBrush}"
-    BorderBrush="{ThemeResource DetalleBordeBrush}">
+    DefaultButton="Close">
 
     <ContentDialog.Resources>
         <!-- Colores de la propuesta; como son del diálogo siguen su tema (claro u oscuro) -->
         <ResourceDictionary>
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Light">
-                    <SolidColorBrush x:Key="DetalleDialogBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="ContentDialogBackground" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="ContentDialogBorderBrush" Color="#E2E8F0" />
                     <SolidColorBrush x:Key="DetalleInternoBrush" Color="#F8FAFC" />
                     <SolidColorBrush x:Key="DetalleBordeBrush" Color="#E2E8F0" />
                     <SolidColorBrush x:Key="DetalleSecundarioBrush" Color="#64748B" />
@@ -24,7 +23,8 @@
                     <SolidColorBrush x:Key="DetalleTextoPdfBrush" Color="#1D4ED8" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
-                    <SolidColorBrush x:Key="DetalleDialogBrush" Color="#1F2937" />
+                    <SolidColorBrush x:Key="ContentDialogBackground" Color="#1F2937" />
+                    <SolidColorBrush x:Key="ContentDialogBorderBrush" Color="#334155" />
                     <SolidColorBrush x:Key="DetalleInternoBrush" Color="#111827" />
                     <SolidColorBrush x:Key="DetalleBordeBrush" Color="#334155" />
                     <SolidColorBrush x:Key="DetalleSecundarioBrush" Color="#94A3B8" />
