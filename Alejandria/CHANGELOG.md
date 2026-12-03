@@ -1,5 +1,8 @@
 # Historial de cambios
 
+## 1.39.6
+- Ver detalles: el contenido ya no se corta del lado derecho; ahora se ajusta al ancho del diálogo y deja espacio para la barra de scroll.
+
 ## 1.39.5
 - Ver detalles: ahora tiene scroll cuando el contenido no cabe, y el estatus del encabezado se calcula con todas las áreas del modelo.
 
