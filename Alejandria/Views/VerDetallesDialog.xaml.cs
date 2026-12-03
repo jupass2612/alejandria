@@ -38,7 +38,7 @@ public sealed partial class VerDetallesDialog : ContentDialog
 
         NumeroModeloText.Text = modelo.NumeroModelo;
         NombreModeloText.Text = modelo.NombreModelo;
-        EstatusModeloBadge.Status = modelo.EstatusGeneral;
+        EstatusModeloBadge.Status = ConfigStatusHelper.ComputeResumenModelo(modelo, detalles).EstatusGeneral;
 
         // Documento
         if (modelo.TieneDocumentoAdjunto)

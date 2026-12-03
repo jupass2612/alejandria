@@ -1,5 +1,8 @@
 # Historial de cambios
 
+## 1.39.5
+- Ver detalles: ahora tiene scroll cuando el contenido no cabe, y el estatus del encabezado se calcula con todas las áreas del modelo.
+
 ## 1.39.4
 - Corregido: Ver detalles cerraba la app al abrirse. El fondo del diálogo ahora se define con los recursos de tema del propio diálogo, y si algo falla al armarlo sale un aviso y el error queda en el registro en vez de cerrar la app.
 

@@ -72,7 +72,8 @@
         </ResourceDictionary>
     </ContentDialog.Resources>
 
-    <StackPanel Spacing="16" MinWidth="672" MaxWidth="672">
+    <ScrollViewer MaxHeight="640" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Spacing="16" MinWidth="672" MaxWidth="672" Margin="0,0,16,0">
         <!-- Encabezado -->
         <Grid ColumnSpacing="12">
             <Grid.ColumnDefinitions>
@@ -167,4 +168,5 @@
             </StackPanel>
         </Border>
     </StackPanel>
+    </ScrollViewer>
 </ContentDialog>
