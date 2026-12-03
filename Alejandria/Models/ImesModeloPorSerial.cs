@@ -5,6 +5,11 @@ namespace Alejandria.Models;
 // Respuesta de GetModelDataFromSn, solo los campos que se usan
 public class ImesModeloPorSerial
 {
+    // ID del modelo al que iMES resolvió el serial
+    [JsonPropertyName("ModelId")]
+    [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)]
+    public int ModelId { get; set; }
+
     [JsonPropertyName("ParentModelName")]
     public string ParentModelName { get; set; } = string.Empty;
 

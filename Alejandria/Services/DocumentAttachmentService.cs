@@ -212,6 +212,33 @@ public static class DocumentAttachmentService
             ? Path.Combine(settings.CarpetaSetup, documentoAdjunto)
             : Path.Combine(CarpetaDocumentosAnterior(settings), documentoAdjunto);
 
+    // Ruta completa del PDF para mostrarla; vacía si no hay PDF o no se pudo armar (sin carpeta Setup)
+    public static string RutaParaMostrar(string documentoAdjunto)
+    {
+        if (string.IsNullOrWhiteSpace(documentoAdjunto))
+        {
+            return string.Empty;
+        }
+
+        try
+        {
+            var settings = new AppSettingsService();
+            settings.Load();
+
+            if (EsDeSetup(documentoAdjunto) && string.IsNullOrWhiteSpace(settings.CarpetaSetup))
+            {
+                return $"(Carpeta Setup sin elegir en esta PC) {documentoAdjunto}";
+            }
+
+            return ObtenerRutaCompleta(settings, documentoAdjunto);
+        }
+        catch (Exception ex)
+        {
+            LogService.LogError("DocumentAttachmentService.RutaParaMostrar", ex);
+            return documentoAdjunto;
+        }
+    }
+
     public static bool EsDeSetup(string documentoAdjunto) =>
         documentoAdjunto.Contains('\\') || documentoAdjunto.Contains('/');
 

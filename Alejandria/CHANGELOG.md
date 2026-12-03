@@ -1,5 +1,26 @@
 # Historial de cambios
 
+## 1.39.6
+- Ver detalles: el contenido ya no se corta del lado derecho; ahora se ajusta al ancho del diálogo y deja espacio para la barra de scroll.
+
+## 1.39.5
+- Ver detalles: ahora tiene scroll cuando el contenido no cabe, y el estatus del encabezado se calcula con todas las áreas del modelo.
+
+## 1.39.4
+- Corregido: Ver detalles cerraba la app al abrirse. El fondo del diálogo ahora se define con los recursos de tema del propio diálogo, y si algo falla al armarlo sale un aviso y el error queda en el registro en vez de cerrar la app.
+
+## 1.39.3
+- Ver detalles como la propuesta: encabezado con modelo y estatus, tarjeta del documento (nombre, ruta completa, Abrir PDF, Copiar ruta y Abrir carpeta), una pestaña por área con Plataforma iMES y Base de datos iMES en dos columnas, y los Work Orders activos al final.
+- Corregido: en modo claro Ver detalles se veía con tarjetas oscuras; ahora los colores siguen el tema del diálogo.
+
+## 1.39.2
+- Ahora se ve la ruta completa del PDF de cada modelo: en Altas de Modelos al pasar el mouse sobre "PDF adjunto", y en Ver detalles (Histórico) y Configurar modelo en una fila con Copiar ruta y Abrir carpeta.
+
+## 1.39.1
+- Probar serial ahora compara el modelo que regresa iMES contra el MODELID del Paso 2. Si el serial cae en otro modelo sale en rojo como "Choque" con el ID que lo atrapa, y el Paso 3 no se deja marcar como Terminado. Si falta el MODELID avisa que no se puede confirmar. El resultado se borra si cambias el serial o el MODELID.
+- Se guarda lo pendiente antes de cambiar de área y al salir de Configurar modelo, para no perder lo capturado en los últimos 2 segundos.
+- El respaldo diario usa la API de respaldo de SQLite, revisa la copia con integrity_check y la descarta (con aviso en el registro) si no pasa.
+
 ## 1.39.0
 - Ajustes como la propuesta: página a todo el ancho con secciones (Apariencia, Comportamiento, Actualizaciones, Documentos y Diagnóstico), cada ajuste con su control alineado a la derecha, y la ruta de Documentos en Setup en su propia caja con los botones en una fila.
 

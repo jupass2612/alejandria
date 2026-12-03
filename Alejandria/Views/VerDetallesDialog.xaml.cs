@@ -1,182 +1,123 @@
-using Alejandria.Controls;
+﻿using Alejandria.Controls;
 using Alejandria.Models;
 using Alejandria.Services;
 using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Windows.ApplicationModel.DataTransfer;
 
 namespace Alejandria.Views;
 
-// Ver detalles en Histórico, solo lectura; abajo los WO activos en iMES de cada número de parte
+// Fila etiqueta / valor de la tarjeta del área
+public sealed record FilaDetalle(string Etiqueta, string Valor, bool Capturado)
+{
+    public Windows.UI.Text.FontWeight Peso => Capturado ? FontWeights.SemiBold : FontWeights.Normal;
+}
+
+public sealed record WoDetalle(string WorkOrder, string Info);
+
+// WOs activos de un número de parte
+public sealed record WoGrupo(string Titulo, string Mensaje, List<WoDetalle> WorkOrders)
+{
+    public Visibility MensajeVisible => string.IsNullOrEmpty(Mensaje) ? Visibility.Collapsed : Visibility.Visible;
+}
+
+// Ver detalles en Histórico, solo lectura; una pestaña por área y abajo los WO activos en iMES
 public sealed partial class VerDetallesDialog : ContentDialog
 {
+    private readonly ModelRecord _modelo;
+    private readonly Dictionary<string, DetalleConfiguracion> _detallesPorArea;
+    private string _areaActual = string.Empty;
+
     public VerDetallesDialog(ModelRecord modelo, IReadOnlyList<DetalleConfiguracion> detalles)
     {
         InitializeComponent();
 
-        SubtituloText.Text = $"{modelo.NumeroModelo} — {modelo.NombreModelo}";
+        _modelo = modelo;
+        _detallesPorArea = detalles.ToDictionary(d => d.Area, d => d);
 
-        var detallesPorArea = detalles.ToDictionary(d => d.Area, d => d);
+        NumeroModeloText.Text = modelo.NumeroModelo;
+        NombreModeloText.Text = modelo.NombreModelo;
+        EstatusModeloBadge.Status = ConfigStatusHelper.ComputeResumenModelo(modelo, detalles).EstatusGeneral;
 
-        foreach (var area in modelo.AreasDisponibles)
+        // Documento
+        if (modelo.TieneDocumentoAdjunto)
         {
-            detallesPorArea.TryGetValue(area, out var detalle);
-            detalle ??= new DetalleConfiguracion { ModeloId = modelo.Id, Area = area };
-
-            ContenidoStack.Children.Add(ConstruirTarjetaArea(modelo, area, detalle));
+            NombrePdfText.Text = modelo.NombreDocumentoMostrado;
+            RutaPdfText.Text = modelo.RutaDocumentoCompleta;
+        }
+        else
+        {
+            NombrePdfText.Text = "Este modelo todavía no tiene PDF adjunto.";
+            RutaPdfText.Visibility = Visibility.Collapsed;
+            BotonesPdfPanel.Visibility = Visibility.Collapsed;
         }
 
         if (modelo.AreasDisponibles.Count == 0)
         {
-            ContenidoStack.Children.Add(new TextBlock
-            {
-                Text = "Este modelo no tiene áreas configuradas.",
-                Style = (Style)Application.Current.Resources["BodyTextBlockStyle"]
-            });
+            AreaCard.Visibility = Visibility.Collapsed;
+            AreaPillsPanel.Visibility = Visibility.Collapsed;
+        }
+        else
+        {
+            MostrarArea(modelo.AreasDisponibles[0]);
         }
 
         // WO activos en iMES de todos los números de parte; se cargan al abrir
-        var workOrdersStack = new StackPanel { Spacing = 12 };
-        ContenidoStack.Children.Add(Tarjeta(workOrdersStack));
-        Loaded += async (_, _) => await CargarWorkOrdersAsync(modelo, workOrdersStack);
+        Loaded += async (_, _) => await CargarWorkOrdersAsync();
     }
 
-    // Estatus que ya no cuentan como activos
-    private static readonly string[] EstatusCerrados = { "CLOS", "CERR", "COMPLET", "CANCEL", "FINISH", "TERMIN" };
-
-    private static async Task CargarWorkOrdersAsync(ModelRecord modelo, StackPanel destino)
+    // Pestañas de área; la seleccionada va en azul
+    private void ConstruirPestanas()
     {
-        destino.Children.Add(new TextBlock
+        AreaPillsPanel.Children.Clear();
+
+        foreach (var area in _modelo.AreasDisponibles)
         {
-            Text = "Work Orders activos en iMES",
-            Style = (Style)Application.Current.Resources["BodyStrongTextBlockStyle"]
-        });
-
-        var numeros = new[] { ("SMT", modelo.NumeroParteSmt), ("BE", modelo.NumeroParteBe), ("TLA", modelo.NumeroParteTla) }
-            .Where(n => !string.IsNullOrWhiteSpace(n.Item2))
-            .ToList();
-
-        if (numeros.Count == 0)
-        {
-            destino.Children.Add(TextoSecundario("El modelo no tiene números de parte."));
-            return;
-        }
-
-        var settings = new AppSettingsService();
-        settings.Load();
-        if (string.IsNullOrWhiteSpace(settings.ImesApiBaseUrl))
-        {
-            destino.Children.Add(TextoSecundario("La API de iMES no está configurada."));
-            return;
-        }
-
-        var cargando = new ProgressRing { IsActive = true, Width = 20, Height = 20, HorizontalAlignment = HorizontalAlignment.Left };
-        destino.Children.Add(cargando);
-
-        var imes = new ImesApiService(settings.ImesApiBaseUrl, settings.ImesApiBearerToken);
-
-        // Los tres números de parte al mismo tiempo
-        var consultas = numeros.Select(async n =>
-        {
-            try
+            var seleccionada = area == _areaActual;
+            var boton = new Button
             {
-                var workOrders = await imes.BuscarWorkOrdersAsync(n.Item2.Trim());
-                return (Area: n.Item1, Numero: n.Item2.Trim(), WorkOrders: workOrders, Error: (string?)null);
-            }
-            catch (Exception ex)
-            {
-                LogService.LogError("VerDetallesDialog.CargarWorkOrdersAsync", ex);
-                return (Area: n.Item1, Numero: n.Item2.Trim(), WorkOrders: new List<ImesWorkOrder>(), Error: (string?)LogService.Redactar(ex.Message));
-            }
-        }).ToList();
-
-        var resultados = await Task.WhenAll(consultas);
-        destino.Children.Remove(cargando);
-
-        foreach (var (area, numero, workOrders, error) in resultados)
-        {
-            var grupo = new StackPanel { Spacing = 6 };
-            grupo.Children.Add(new TextBlock
-            {
-                Text = $"{area} · {numero}",
+                Content = area,
+                Tag = area,
+                Height = 32,
+                Padding = new Thickness(14, 0, 14, 0),
+                CornerRadius = new CornerRadius(8),
+                FontSize = 13,
                 FontWeight = FontWeights.SemiBold,
-                Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"],
-                Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextFillColorSecondaryBrush"]
-            });
+                BorderThickness = new Thickness(0)
+            };
 
-            var activos = workOrders
-                .Where(wo => !EstatusCerrados.Any(c => wo.WoStatus.Contains(c, StringComparison.OrdinalIgnoreCase)))
-                .GroupBy(wo => (wo.WorkOrder, wo.Line))
-                .Select(g => g.First())
-                .OrderByDescending(wo => wo.WoCreateDate)
-                .ToList();
-
-            if (error is not null)
+            if (seleccionada)
             {
-                grupo.Children.Add(TextoSecundario($"No se pudo consultar iMES: {error}"));
+                boton.Style = (Style)Application.Current.Resources["AccentButtonStyle"];
             }
-            else if (activos.Count == 0)
+            else
             {
-                grupo.Children.Add(TextoSecundario("Sin Work Orders activos."));
+                boton.Background = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Transparent);
             }
 
-            foreach (var wo in activos)
+            boton.Click += (s, _) =>
             {
-                var fila = new StackPanel { Spacing = 0 };
-                fila.Children.Add(new TextBlock
+                if (s is Button { Tag: string a } && a != _areaActual)
                 {
-                    Text = wo.WorkOrder,
-                    FontWeight = FontWeights.SemiBold,
-                    TextWrapping = TextWrapping.Wrap,
-                    IsTextSelectionEnabled = true
-                });
-
-                // Línea · ruta · estatus · fecha, lo que traiga
-                var info = new[] { wo.Line, wo.RouteName, wo.WoStatus, FechaCorta(wo.WoCreateDate) }
-                    .Where(t => !string.IsNullOrWhiteSpace(t));
-                fila.Children.Add(TextoSecundario(string.Join(" · ", info)));
-                grupo.Children.Add(fila);
-            }
-
-            destino.Children.Add(grupo);
+                    MostrarArea(a);
+                }
+            };
+            AreaPillsPanel.Children.Add(boton);
         }
     }
 
-    // "2026-11-09T10:22:00" a "2026-11-09"
-    private static string FechaCorta(string fecha) =>
-        DateTime.TryParse(fecha, out var f) ? f.ToString("yyyy-MM-dd") : fecha;
-
-    private static TextBlock TextoSecundario(string texto) => new()
+    private void MostrarArea(string area)
     {
-        Text = texto,
-        TextWrapping = TextWrapping.Wrap,
-        Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"],
-        Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextFillColorSecondaryBrush"]
-    };
+        _areaActual = area;
+        ConstruirPestanas();
 
-    private static Border ConstruirTarjetaArea(ModelRecord modelo, string area, DetalleConfiguracion detalle)
-    {
-        var resumen = ConfigStatusHelper.ComputeResumen(modelo, detalle);
+        _detallesPorArea.TryGetValue(area, out var detalle);
+        detalle ??= new DetalleConfiguracion { ModeloId = _modelo.Id, Area = area };
 
-        var encabezado = new Grid();
-        encabezado.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        encabezado.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-
-        var tituloArea = new TextBlock
-        {
-            Text = area,
-            Style = (Style)Application.Current.Resources["BodyStrongTextBlockStyle"]
-        };
-        Grid.SetColumn(tituloArea, 0);
-
-        var badge = new StatusBadge { Status = resumen.EstatusGeneral, VerticalAlignment = VerticalAlignment.Center };
-        Grid.SetColumn(badge, 1);
-
-        encabezado.Children.Add(tituloArea);
-        encabezado.Children.Add(badge);
-
-        var contenido = new StackPanel { Spacing = 12 };
-        contenido.Children.Add(encabezado);
+        var resumen = ConfigStatusHelper.ComputeResumen(_modelo, detalle);
+        AreaTituloText.Text = area;
+        EstatusAreaBadge.Status = resumen.EstatusGeneral;
 
         // En SMT-BE va lo de SMT y lo de BE
         var plataforma = ConfigStatusHelper.EsAreaSmtBe(area)
@@ -198,59 +139,143 @@ public sealed partial class VerDetallesDialog : ContentDialog
                 ("PartLineBomMaintenance", detalle.PartLineBomMaintenance)
             };
 
-        contenido.Children.Add(ConstruirSeccion("Configuración Plataforma iMES", plataforma));
-
-        contenido.Children.Add(ConstruirSeccion("Configuración Base de Datos — iMES",
+        PlataformaList.ItemsSource = plataforma.Select(Fila).ToList();
+        BaseDatosList.ItemsSource = new[]
+        {
             ("MODELS_PARENTS", detalle.ImesModelsParents),
             ("MODELS_MASTER", detalle.ImesModelsMaster),
-            ("MODELS_SERIALNUMBERSPECS", detalle.ImesModelsSerialNumberSpecs)));
-
-        return Tarjeta(contenido);
+            ("MODELS_SERIALNUMBERSPECS", detalle.ImesModelsSerialNumberSpecs)
+        }.Select(Fila).ToList();
     }
 
-    private static Border Tarjeta(UIElement contenido) => new()
+    private static FilaDetalle Fila((string Etiqueta, string Valor) campo) =>
+        string.IsNullOrWhiteSpace(campo.Valor)
+            ? new FilaDetalle(campo.Etiqueta, "(sin capturar)", false)
+            : new FilaDetalle(campo.Etiqueta, campo.Valor, true);
+
+    private void AbrirPdf_Click(object sender, RoutedEventArgs e)
     {
-        Background = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["CardBackgroundFillColorDefaultBrush"],
-        BorderBrush = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["CardStrokeColorDefaultBrush"],
-        BorderThickness = new Thickness(1),
-        CornerRadius = (CornerRadius)Application.Current.Resources["CardCornerRadius"],
-        Padding = new Thickness(20),
-        Child = contenido
-    };
+        try
+        {
+            var settings = new AppSettingsService();
+            settings.Load();
+            DocumentAttachmentService.Abrir(settings, _modelo.DocumentoAdjunto);
+        }
+        catch (Exception ex)
+        {
+            LogService.LogError("VerDetallesDialog.AbrirPdf", ex);
+            ToastService.Mostrar(LogService.Redactar(ex.Message), ToastService.Tipo.Error);
+        }
+    }
 
-    private static StackPanel ConstruirSeccion(string titulo, params (string Etiqueta, string Valor)[] campos)
+    private void CopiarRuta_Click(object sender, RoutedEventArgs e)
     {
-        var seccion = new StackPanel { Spacing = 6 };
-        seccion.Children.Add(new TextBlock
+        var paquete = new DataPackage();
+        paquete.SetText(_modelo.RutaDocumentoCompleta);
+        Clipboard.SetContent(paquete);
+        ToastService.Mostrar("Ruta copiada.");
+    }
+
+    private void AbrirCarpeta_Click(object sender, RoutedEventArgs e)
+    {
+        try
         {
-            Text = titulo,
-            FontWeight = FontWeights.SemiBold,
-            Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"],
-            Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["TextFillColorSecondaryBrush"]
-        });
-
-        foreach (var (etiqueta, valor) in campos)
-        {
-            var fila = new Grid { ColumnSpacing = 12 };
-            fila.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(200) });
-            fila.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-
-            var etiquetaBlock = new TextBlock { Text = etiqueta, TextWrapping = TextWrapping.Wrap };
-            Grid.SetColumn(etiquetaBlock, 0);
-
-            var valorBlock = new TextBlock
+            var directorio = Path.GetDirectoryName(_modelo.RutaDocumentoCompleta);
+            if (string.IsNullOrEmpty(directorio) || !Directory.Exists(directorio))
             {
-                Text = string.IsNullOrWhiteSpace(valor) ? "(sin capturar)" : valor,
-                TextWrapping = TextWrapping.Wrap,
-                FontWeight = string.IsNullOrWhiteSpace(valor) ? FontWeights.Normal : FontWeights.SemiBold
-            };
-            Grid.SetColumn(valorBlock, 1);
+                ToastService.Mostrar("La carpeta no existe en esta PC (revisa que Setup esté sincronizado).", ToastService.Tipo.Error);
+                return;
+            }
 
-            fila.Children.Add(etiquetaBlock);
-            fila.Children.Add(valorBlock);
-            seccion.Children.Add(fila);
+            FileOpenService.AbrirCarpeta(directorio);
+        }
+        catch (Exception ex)
+        {
+            LogService.LogError("VerDetallesDialog.AbrirCarpeta", ex);
+            ToastService.Mostrar("No se pudo abrir la carpeta.", ToastService.Tipo.Error);
+        }
+    }
+
+    // Estatus que ya no cuentan como activos
+    private static readonly string[] EstatusCerrados = { "CLOS", "CERR", "COMPLET", "CANCEL", "FINISH", "TERMIN" };
+
+    private async Task CargarWorkOrdersAsync()
+    {
+        var numeros = new[] { ("SMT", _modelo.NumeroParteSmt), ("BE", _modelo.NumeroParteBe), ("TLA", _modelo.NumeroParteTla) }
+            .Where(n => !string.IsNullOrWhiteSpace(n.Item2))
+            .ToList();
+
+        if (numeros.Count == 0)
+        {
+            MostrarMensajeWo("El modelo no tiene números de parte.");
+            return;
         }
 
-        return seccion;
+        var settings = new AppSettingsService();
+        settings.Load();
+        if (string.IsNullOrWhiteSpace(settings.ImesApiBaseUrl))
+        {
+            MostrarMensajeWo("La API de iMES no está configurada.");
+            return;
+        }
+
+        CargandoWoRing.Visibility = Visibility.Visible;
+        CargandoWoRing.IsActive = true;
+
+        var imes = new ImesApiService(settings.ImesApiBaseUrl, settings.ImesApiBearerToken);
+
+        // Los tres números de parte al mismo tiempo
+        var consultas = numeros.Select(async n =>
+        {
+            try
+            {
+                var workOrders = await imes.BuscarWorkOrdersAsync(n.Item2.Trim());
+                return (Area: n.Item1, Numero: n.Item2.Trim(), WorkOrders: workOrders, Error: (string?)null);
+            }
+            catch (Exception ex)
+            {
+                LogService.LogError("VerDetallesDialog.CargarWorkOrdersAsync", ex);
+                return (Area: n.Item1, Numero: n.Item2.Trim(), WorkOrders: new List<ImesWorkOrder>(), Error: (string?)LogService.Redactar(ex.Message));
+            }
+        }).ToList();
+
+        var resultados = await Task.WhenAll(consultas);
+        CargandoWoRing.IsActive = false;
+        CargandoWoRing.Visibility = Visibility.Collapsed;
+
+        var grupos = new List<WoGrupo>();
+        foreach (var (area, numero, workOrders, error) in resultados)
+        {
+            var activos = workOrders
+                .Where(wo => !EstatusCerrados.Any(c => wo.WoStatus.Contains(c, StringComparison.OrdinalIgnoreCase)))
+                .GroupBy(wo => (wo.WorkOrder, wo.Line))
+                .Select(g => g.First())
+                .OrderByDescending(wo => wo.WoCreateDate)
+                .ToList();
+
+            var mensaje = error is not null
+                ? $"No se pudo consultar iMES: {error}"
+                : activos.Count == 0 ? "Sin Work Orders activos." : string.Empty;
+
+            // Línea · ruta · estatus · fecha, lo que traiga
+            var filas = activos.Select(wo => new WoDetalle(
+                wo.WorkOrder,
+                string.Join(" · ", new[] { wo.Line, wo.RouteName, wo.WoStatus, FechaCorta(wo.WoCreateDate) }.Where(t => !string.IsNullOrWhiteSpace(t)))))
+                .ToList();
+
+            grupos.Add(new WoGrupo($"{area} · {numero}", mensaje, filas));
+        }
+
+        WoGruposList.ItemsSource = grupos;
     }
+
+    private void MostrarMensajeWo(string texto)
+    {
+        WoMensajeText.Text = texto;
+        WoMensajeText.Visibility = Visibility.Visible;
+    }
+
+    // "2026-11-09T10:22:00" a "2026-11-09"
+    private static string FechaCorta(string fecha) =>
+        DateTime.TryParse(fecha, out var f) ? f.ToString("yyyy-MM-dd") : fecha;
 }

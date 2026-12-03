@@ -84,7 +84,11 @@ public partial class ModelConfigViewModel : ObservableObject
     [ObservableProperty]
     private string serialPrueba = string.Empty;
 
-    partial void OnSerialPruebaChanged(string value) => ActualizarPreviewSpecs();
+    partial void OnSerialPruebaChanged(string value)
+    {
+        ActualizarPreviewSpecs();
+        LimpiarResultadoSerial();
+    }
 
     // Vista previa de MODELS_SERIALNUMBERSPECS
     public IReadOnlyList<SerialSpecPlantilla> Plantillas => SerialSpecPlantillas.Todas;
@@ -102,6 +106,7 @@ public partial class ModelConfigViewModel : ObservableObject
     {
         Detalle.ImesModelId = value?.Trim() ?? string.Empty;
         ActualizarPreviewSpecs();
+        LimpiarResultadoSerial();
     }
 
     public ObservableCollection<SpecPreviewFila> PreviewSpecs { get; } = new();
@@ -197,6 +202,34 @@ public partial class ModelConfigViewModel : ObservableObject
     // Si iMES reconoció el serial
     [ObservableProperty]
     private bool resultadoSerialEncontrado;
+
+    // Resultado de la prueba: correcto, choque con otro modelo, sin MODELID para comparar, no reconocido o error
+    public enum ResultadoSerial
+    {
+        Ninguno,
+        Correcto,
+        Choque,
+        SinModelId,
+        NoReconocido,
+        Error
+    }
+
+    [ObservableProperty]
+    private ResultadoSerial resultadoSerialTipo = ResultadoSerial.Ninguno;
+
+    // Si cambia el serial o el MODELID, el resultado anterior ya no vale
+    private void LimpiarResultadoSerial()
+    {
+        ResultadoSerialTipo = ResultadoSerial.Ninguno;
+        ResultadoSerialMensaje = null;
+        ResultadoSerialEncontrado = false;
+        PayloadSerial.Clear();
+    }
+
+    // Con choque el Paso 3 no se puede marcar como terminado
+    public bool HayChoqueSerial => ResultadoSerialTipo == ResultadoSerial.Choque;
+
+    partial void OnResultadoSerialTipoChanged(ResultadoSerial value) => OnPropertyChanged(nameof(HayChoqueSerial));
 
     [ObservableProperty]
     private string? errorMessage;
@@ -689,12 +722,14 @@ public partial class ModelConfigViewModel : ObservableObject
     {
         ResultadoSerialMensaje = null;
         PayloadSerial.Clear();
+        ResultadoSerialTipo = ResultadoSerial.Ninguno;
 
         var serial = SerialPrueba.Trim();
         if (string.IsNullOrWhiteSpace(serial))
         {
             ResultadoSerialEncontrado = false;
             ResultadoSerialMensaje = "Escribe el serial de ejemplo arriba primero.";
+            ResultadoSerialTipo = ResultadoSerial.NoReconocido;
             return;
         }
 
@@ -714,6 +749,7 @@ public partial class ModelConfigViewModel : ObservableObject
             {
                 ResultadoSerialEncontrado = false;
                 ResultadoSerialMensaje = "Serial no reconocido por iMES — revisa las especificaciones del serial.";
+                ResultadoSerialTipo = ResultadoSerial.NoReconocido;
                 return;
             }
 
@@ -722,13 +758,30 @@ public partial class ModelConfigViewModel : ObservableObject
                 : $"{modelo.ModelPartNumber}, {modelo.ModelPartNumber2}";
 
             ResultadoSerialEncontrado = true;
-            ResultadoSerialMensaje =
-                $"\"{modelo.ModelName}\" tiene el modelo padre \"{modelo.ParentModelName}\" — números de parte: {numerosParte}.";
+            var detalleModelo = $"\"{modelo.ModelName}\" (ID {modelo.ModelId}) tiene el modelo padre \"{modelo.ParentModelName}\" — números de parte: {numerosParte}.";
+
+            // Se compara contra el MODELID del Paso 2: debe caer en el modelo nuevo y no en otro
+            if (!int.TryParse(ModelIdTexto.Trim(), out var esperado) || esperado <= 0)
+            {
+                ResultadoSerialTipo = ResultadoSerial.SinModelId;
+                ResultadoSerialMensaje = $"{detalleModelo} Captura el MODELID del Paso 2 para confirmar que es el correcto.";
+            }
+            else if (modelo.ModelId == esperado)
+            {
+                ResultadoSerialTipo = ResultadoSerial.Correcto;
+                ResultadoSerialMensaje = $"Correcto: el serial cae en el MODELID {esperado}. {detalleModelo}";
+            }
+            else
+            {
+                ResultadoSerialTipo = ResultadoSerial.Choque;
+                ResultadoSerialMensaje = $"Choque: el serial cae en el modelo {modelo.ModelId}, no en el {esperado}. {detalleModelo} No marques el Paso 3 como terminado hasta corregir las especificaciones.";
+            }
         }
         catch (Exception ex)
         {
             LogService.LogError("ModelConfigViewModel.ProbarSerialAsync", ex);
             ResultadoSerialEncontrado = false;
+            ResultadoSerialTipo = ResultadoSerial.Error;
             ResultadoSerialMensaje = $"No se pudo consultar iMES: {LogService.Redactar(ex.Message)}";
         }
         finally

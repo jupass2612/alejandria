@@ -251,7 +251,7 @@
                                     <StackPanel Orientation="Horizontal" Spacing="6">
                                         <TextBlock Text="{x:Bind NumeroModelo}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                         <TextBlock Text="·" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                        <TextBlock Text="PDF adjunto" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource AppSuccessBrush}" Visibility="{x:Bind TieneDocumentoAdjunto, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                        <TextBlock Text="PDF adjunto" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource AppSuccessBrush}" ToolTipService.ToolTip="{x:Bind RutaDocumentoCompleta}" Visibility="{x:Bind TieneDocumentoAdjunto, Converter={StaticResource BoolToVisibilityConverter}}" />
                                         <StackPanel Orientation="Horizontal" Spacing="4" Visibility="{x:Bind SinDocumento, Converter={StaticResource BoolToVisibilityConverter}}">
                                             <FontIcon Glyph="&#xE7BA;" FontSize="12" Foreground="{ThemeResource AppWarningBrush}" />
                                             <TextBlock Text="Sin PDF" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource AppWarningBrush}" />

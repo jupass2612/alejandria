@@ -52,6 +52,9 @@ public class ModelRecord
         }
     }
 
+    // Ruta completa del PDF en esta PC (para tooltips y detalles)
+    public string RutaDocumentoCompleta => DocumentAttachmentService.RutaParaMostrar(DocumentoAdjunto);
+
     public string EtiquetaBotonDocumento => TieneDocumentoAdjunto ? "Ver PDF" : "Adjuntar PDF";
 
     public string FechaSolicitudTexto => FechaSolicitud.ToString("dd/MM/yyyy");
